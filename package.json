@@ -1,0 +1,11 @@
+{
+  "name": "globetrotters",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "test": "node tests/board.test.js",
+    "check:board": "node tools/check-board.js",
+    "check:authentic": "node tools/check-board.js --authentic",
+    "build:playtest": "node playtest/build.js"
+  }
+}
