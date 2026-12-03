@@ -25,6 +25,8 @@ jobs:
           node --check playtest/effects.js
           node --check playtest/premium.js
           node --check playtest/tabletop.js
+          node --check playtest/cinematic.js
+          node --check playtest/world.js
           node --check playtest/cards.js
           node --check playtest/board-art.js
           node --check playtest/data.js

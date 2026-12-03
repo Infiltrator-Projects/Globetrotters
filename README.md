@@ -29,3 +29,7 @@ The 0.5.0 owner-photo-traced board, with 352 individual spaces, 351 land connect
 ## 0.7.0 — 3D tabletop
 
 The default view is a CSS 3D tabletop with true faceted upright pawns, board thickness, raised Key tiles, lighting and shadows. Camera modes include tabletop, close angle and overhead, with rotation, zoom and focus/follow controls. The SVG surface remains interactive and the original board and 0.6.0 engine are byte-for-byte unchanged. No external runtime or network assets are required. The original photo remains a reference view. Original Adventure transcription and final route verification are outstanding. Native Godot/WebGL rendering is not claimed.
+
+## 0.11.0 — World travel edition
+
+Original-position raised vector decks, illustrated Adventure effect cards, interactive two-destination ticket selection, arbitrary distinct player colours saved with the game, measured collision-free city label placement, high-density SVG rendering, camera tracking and click-through event feedback. Original Adventure wording and independent board route verification remain outstanding. No changes to the route graph or rule outcomes.
