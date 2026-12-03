@@ -1,0 +1,5 @@
+# Board artwork
+
+The 1984 Irwin reference shows individually coloured countries, a blue ocean, region-specific Adventure card spaces, a green Jackpot circle, and travel-agent space. The 94 × 56 cm board dimensions are documented at https://magisterrex.wordpress.com/2011/06/22/whats-in-that-game-box-globetrotters-irwin-toy-1984/ . The visual reference is https://www.etsy.com/listing/1890811710/english-1984-globetrotters-board-game-of .
+
+This revision is an original vector redraw inspired by that reference, not a scan or authenticated facsimile. Natural Earth 1:110m Admin-0 Countries v5.1.2 (public domain), https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_admin_0_countries.geojson , supplies simplified modern boundary geometry. The historical political boundaries, exact board projection, printed artwork and coordinates still require transcription. Existing provisional gameplay routes are not presented as authenticated. The existing HTML engine and rules are unchanged.

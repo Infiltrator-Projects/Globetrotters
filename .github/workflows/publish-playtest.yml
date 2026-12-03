@@ -31,6 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           npm test
+          node --check playtest/board-art.js
           node --check playtest/data.js
           node --check playtest/engine.js
           node --check playtest/ui.js
@@ -60,6 +61,8 @@ jobs:
               await page.locator('#game').waitFor({state:'visible'});
               assert.equal(await page.locator('#players .player').count(), 2);
               assert.ok(await page.locator('#map svg').count());
+              assert.ok(await page.locator('#map .countries path').count() >= 170);
+              assert.equal(await page.locator('#map .place').count(), 140);
               assert.ok(await page.locator('#actions button').count());
               await page.locator('#actions button').first().click();
               assert.equal(await page.locator('#error').textContent(), '');
