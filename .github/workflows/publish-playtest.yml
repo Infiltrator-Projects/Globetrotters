@@ -67,7 +67,7 @@ jobs:
             } finally { await browser.close(); }
           })().catch(error => { console.error(error); process.exitCode=1; });
           JS
-      - name: Package and publish immutable prerelease
+      - name: Publish regular release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -75,14 +75,26 @@ jobs:
           version=$(node -p "require('./package.json').version")
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag already exists. Increment package.json version for a new publication."
-            exit 0
+          if gh release view "$tag" --json isDraft,isPrerelease > /tmp/release.json 2>/dev/null; then
+            if jq -e '.isDraft == false and .isPrerelease == true' /tmp/release.json >/dev/null; then
+              # Correct the classification only after verifying that the existing
+              # published payload matches the build that just passed all tests.
+              existing=$(mktemp -d)
+              gh release download "$tag" --pattern Globetrotters.html --dir "$existing"
+              cmp playtest/Globetrotters.html "$existing/Globetrotters.html"
+              gh release edit "$tag" --prerelease=false --latest
+            elif jq -e '.isDraft == false and .isPrerelease == false' /tmp/release.json >/dev/null; then
+              echo "Regular release $tag already exists; version increment required to publish new assets."
+              exit 0
+            else
+              echo "Unexpected draft release state for $tag" >&2
+              exit 1
+            fi
+          else
+            mkdir -p dist
+            cp playtest/Globetrotters.html dist/
+            (cd dist && sha256sum Globetrotters.html > SHA256SUMS.txt)
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Browser playtest. Original board routes and cards remain incomplete; this is not the finished native Godot game. Source: $GITHUB_SHA. Open Globetrotters.html in a modern browser." dist/Globetrotters.html dist/SHA256SUMS.txt
           fi
-          mkdir -p dist
-          cp playtest/Globetrotters.html dist/
-          printf '%s\n' "Globetrotters $version browser playtest" "Extract the ZIP and open Globetrotters.html in a modern browser." "This is a provisional reconstruction, not a verified original board or a native Godot executable." "Source commit: $GITHUB_SHA" > dist/README.txt
-          (cd dist && zip -q "Globetrotters-$version-Playtest.zip" Globetrotters.html README.txt)
-          (cd dist && sha256sum Globetrotters.html "Globetrotters-$version-Playtest.zip" > SHA256SUMS.txt)
-          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Globetrotters $version browser playtest" --notes "Playable reconstruction for testing. Original routes and cards remain incomplete. Browser startup smoke test and partial-board integrity checks passed. Source: $GITHUB_SHA. Extract the ZIP and open Globetrotters.html." dist/Globetrotters.html "dist/Globetrotters-$version-Playtest.zip" dist/SHA256SUMS.txt
-          gh release view "$tag" --json tagName,isPrerelease,assets,url
+          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{tag: .tag_name, draft: .draft, prerelease: .prerelease, assets: [.assets[].name]}' | tee /tmp/latest.json
+          jq -e --arg tag "$tag" '.tag == $tag and .draft == false and .prerelease == false and (.assets | index("Globetrotters.html") != null)' /tmp/latest.json
