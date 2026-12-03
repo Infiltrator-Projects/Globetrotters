@@ -38,6 +38,8 @@ jobs:
           node --check playtest/tabletop.js
           node --check playtest/cinematic.js
           node --check playtest/world.js
+          node --check playtest/app-shell.js
+          node --check desktop/main.cjs
           node --check playtest/cards.js
           node --check playtest/board-art.js
           node --check playtest/data.js
@@ -49,7 +51,7 @@ jobs:
       - name: Smoke test local browser
         run: |
           set -euo pipefail
-          npm install --no-save --package-lock=false playwright@1.55.1
+          npm install --no-save --package-lock=false --omit=dev playwright@1.55.1
           npx playwright install --with-deps chromium
           node playtest/browser_test.js
       - name: Publish regular release

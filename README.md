@@ -33,3 +33,9 @@ The default view is a CSS 3D tabletop with true faceted upright pawns, board thi
 ## 0.11.0 — World travel edition
 
 Original-position raised vector decks, illustrated Adventure effect cards, interactive two-destination ticket selection, arbitrary distinct player colours saved with the game, measured collision-free city label placement, high-density SVG rendering, camera tracking and click-through event feedback. Original Adventure wording and independent board route verification remain outstanding. No changes to the route graph or rule outcomes.
+
+## 0.12.0 — Travel Desk Edition
+
+Direct selectable ticket halves and destination search, a tabbed travel binder for inventory, journal, Keys, rules, legend and settings, prominent player balances and Find on map controls, smooth globe-topped pawns and labelled City Key plaques. The board graph and game rules are unchanged. Local Chromium regression passed, including all 140 city labels and 10 City Key plaques without detected overlaps, direct flight, camera movement and binder tabs. All 13 rules tests and 60 simulated games passed. Some automated UI actions use DOM activation due to the software-renderer compositor. Original Adventure wording and independent route review remain outstanding.
+
+An initial Electron desktop shell is included. With Node and npm installed, run `npm install` and `npm start` from the repository root; `npm run package:win` builds a Windows portable executable and `npm run package:linux` targets AppImage. Desktop runtime installation, compilation and testing have not been performed in the local build environment. This is a standalone application window using an embedded web renderer, not yet a native game-engine port.

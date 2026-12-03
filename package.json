@@ -1,12 +1,44 @@
 {
   "name": "globetrotters",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": true,
   "scripts": {
     "test": "node tests/board.test.js",
     "check:board": "node tools/check-board.js",
     "check:authentic": "node tools/check-board.js --authentic",
     "build:playtest": "node playtest/build.js",
-    "test:game": "node playtest/rules_test.js && node playtest/test.js && node playtest/trace_test.js"
+    "test:game": "node playtest/rules_test.js && node playtest/test.js && node playtest/trace_test.js",
+    "start": "npm run build:playtest && electron .",
+    "package:win": "npm run build:playtest && electron-builder --win portable --x64",
+    "package:linux": "npm run build:playtest && electron-builder --linux AppImage --x64"
+  },
+  "description": "Globetrotters desktop board game playtest",
+  "main": "desktop/main.cjs",
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.infiltratorprojects.globetrotters",
+    "productName": "Globetrotters",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/main.cjs",
+      "playtest/Globetrotters.html",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game"
+    }
   }
 }
