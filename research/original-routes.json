@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "edition": "Irwin Toy 1984",
+  "complete": false,
+  "status": "partial evidence, not a playable map",
+  "sources": {
+    "demo": "https://www.houseofgames.ca/Rules/Globetrotters_(1)_Rules.html",
+    "rules": "https://www.houseofgames.ca/Rules/Globetrotters_(2)_Rules.html",
+    "inventory": "https://magisterrex.wordpress.com/2011/06/22/whats-in-that-game-box-globetrotters-irwin-toy-1984/",
+    "board_photo_leads": [
+      "https://www.etsy.com/listing/1890811710/english-1984-globetrotters-board-game-of",
+      "https://www.ebay.com.au/itm/188879538738",
+      "https://boardgamegeek.com/boardgame/2401/globetrotters"
+    ]
+  },
+  "locations": [
+    {
+      "id": "vancouver",
+      "name": "Vancouver",
+      "category": "continental_city"
+    },
+    {
+      "id": "seattle",
+      "name": "Seattle",
+      "category": "national_city"
+    },
+    {
+      "id": "winnipeg",
+      "name": "Winnipeg",
+      "category": "national_city"
+    },
+    {
+      "id": "san_francisco",
+      "name": "San Francisco",
+      "category": "continental_city"
+    },
+    {
+      "id": "los_angeles",
+      "name": "Los Angeles",
+      "category": "key_city"
+    },
+    {
+      "id": "san_diego",
+      "name": "San Diego",
+      "category": null
+    },
+    {
+      "id": "las_vegas",
+      "name": "Las Vegas",
+      "category": "gambling_city"
+    },
+    {
+      "id": "miami",
+      "name": "Miami",
+      "category": "continental_city"
+    },
+    {
+      "id": "lima",
+      "name": "Lima",
+      "category": "national_city"
+    },
+    {
+      "id": "tahiti",
+      "name": "Tahiti",
+      "category": "tropical_island"
+    },
+    {
+      "id": "hawaii",
+      "name": "Hawaii",
+      "category": "tropical_island"
+    },
+    {
+      "id": "lima_tahiti_cruise",
+      "name": null,
+      "category": "cruise_island",
+      "note": "Internal identifier, not an original printed name"
+    }
+  ],
+  "overland_edges": [
+    {
+      "a": "seattle",
+      "b": "vancouver",
+      "steps": 1,
+      "source": "demo",
+      "status": "confirmed"
+    }
+  ],
+  "water_routes": [
+    {
+      "a": "lima",
+      "b": "tahiti",
+      "via": "lima_tahiti_cruise",
+      "source": "demo",
+      "status": "confirmed"
+    },
+    {
+      "a": "vancouver",
+      "b": "hawaii",
+      "via": null,
+      "source": "demo",
+      "status": "provisional",
+      "note": "Booklet mentions travel in the direction of Hawaii; exact segment endpoints and intervening islands not verified."
+    }
+  ],
+  "movement_constraints": [
+    {
+      "from": "seattle",
+      "to": "winnipeg",
+      "max_steps": 7,
+      "source": "demo"
+    },
+    {
+      "from": "seattle",
+      "to": "san_diego",
+      "max_steps": 7,
+      "source": "demo"
+    },
+    {
+      "from": "seattle",
+      "to": "las_vegas",
+      "max_steps": 7,
+      "source": "demo"
+    },
+    {
+      "from": "seattle",
+      "to": "los_angeles",
+      "max_steps": 7,
+      "source": "demo"
+    },
+    {
+      "from": "seattle",
+      "to": "san_francisco",
+      "max_steps": 5,
+      "source": "demo"
+    },
+    {
+      "from": "las_vegas",
+      "to": "miami",
+      "max_steps": 10,
+      "source": "demo"
+    }
+  ],
+  "negative_constraints": [
+    {
+      "location": "seattle",
+      "no_water_routes": true,
+      "source": "demo"
+    },
+    {
+      "location": "los_angeles",
+      "no_water_routes": true,
+      "source": "demo"
+    }
+  ],
+  "unresolved_observations": [
+    {
+      "origin": "vancouver",
+      "source": "demo",
+      "note": "The illustrated turn mentions a regional city two steps away and trouble spots at three or four steps; identities and branching are unverified. Do not invent nodes or infer a unique path."
+    }
+  ],
+  "rules": {
+    "overland": "One edge per playable space; move at least one and at most roll, land routes only.",
+    "water": "First turn ends at cruise island; continue toward selected destination next turn; no reversing.",
+    "air": "Ticket destinations are not overland edges."
+  }
+}
