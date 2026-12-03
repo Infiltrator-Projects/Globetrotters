@@ -31,6 +31,8 @@ jobs:
         run: |
           set -euo pipefail
           npm test
+          npm run test:game
+          node --check playtest/visual.js
           node --check playtest/board-art.js
           node --check playtest/data.js
           node --check playtest/engine.js
@@ -61,7 +63,12 @@ jobs:
               await page.locator('#game').waitFor({state:'visible'});
               assert.equal(await page.locator('#players .player').count(), 2);
               assert.ok(await page.locator('#map svg').count());
-              assert.equal(await page.locator('#map svg > path[stroke-linejoin="round"]').count(), 9, 'Expected all nine reconstructed land shapes');
+              assert.equal(await page.locator('#map .countries > path').count(), 177, 'Detailed geographic layer must not regress');
+              assert.ok(await page.evaluate(() => [...document.querySelectorAll('#map .countries > path')].every((p,i) => p.getAttribute('d') === BOARD_ART[i].d && p.getAttribute('fill') === BOARD_ART[i].fill && p.querySelector('title').textContent === BOARD_ART[i].name)));
+              assert.equal(await page.locator('#map .printed-panel').count(), 4);
+              assert.deepEqual(await page.locator('#map .printed-panel .printed-title').allTextContents(), ['ADVENTURE','ADVENTURE','TRAVEL AGENT','JACKPOT']);
+              assert.equal(await page.locator('#map .travel-routes .route').count(), await page.evaluate(() => N.reduce((total,n) => total + ['land','water'].reduce((sum,mode) => sum + L[n][mode].filter(m => n<m).length,0),0)));
+              assert.equal(await page.locator('#map .place').count(), 140);
               assert.equal(await page.locator('#deckArt img').count(), 3);
               await page.waitForFunction(() => [...document.querySelectorAll('#deckArt img')].every(img => img.complete && img.naturalWidth > 0));
               await page.locator('#allLabels').check();
@@ -74,7 +81,9 @@ jobs:
               assert.equal(await page.locator('#map .original-photo').evaluate(img => img.style.width), '180%');
               await page.locator('#routeView').click();
               await page.locator('#map svg').waitFor({state:'visible'});
+              assert.equal(await page.locator('#map svg').evaluate(svg => svg.style.width), '180%');
               await page.locator('#boardZoom').selectOption('1');
+              assert.equal(await page.locator('#map .countries > path').count(), 177);
               assert.equal(await page.locator('#map .place').count(), 140);
               assert.ok(await page.locator('#actions button').count());
               await page.locator('#actions button').first().click();
