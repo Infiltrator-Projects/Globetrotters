@@ -1,0 +1,96 @@
+name: Deploy playable website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: globetrotters-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Validate and build
+        run: |
+          set -euo pipefail
+          npm test
+          node --check playtest/data.js
+          node --check playtest/engine.js
+          node --check playtest/ui.js
+          npm run build:playtest
+          git diff --exit-code -- playtest/Globetrotters.html
+          mkdir -p _site
+          cp playtest/Globetrotters.html _site/index.html
+          touch _site/.nojekyll
+      - name: Test HTTP delivery and gameplay startup
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false playwright@1.55.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory _site > /tmp/globetrotters-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /tmp/served.html
+          cmp _site/index.html /tmp/served.html
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch();
+            try {
+              const page = await browser.newPage();
+              const errors = [];
+              page.on('pageerror', error => errors.push(error.message));
+              const response = await page.goto('http://127.0.0.1:8765/');
+              assert.equal(response.status(), 200);
+              await page.locator('#count').selectOption('2');
+              await page.locator('#seats select').nth(1).selectOption('Human');
+              await page.locator('#start').click();
+              await page.locator('#game').waitFor({state:'visible'});
+              assert.equal(await page.locator('#players .player').count(), 2);
+              assert.ok(await page.locator('#map svg').count());
+              await page.locator('#actions button').first().click();
+              assert.equal(await page.locator('#error').textContent(), '');
+              assert.deepEqual(errors, []);
+            } finally { await browser.close(); }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          JS
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v5
+      - name: Verify public website serves the tested game
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --max-time 15 "${PAGE_URL}?commit=$GITHUB_SHA" -o /tmp/live.html && cmp playtest/Globetrotters.html /tmp/live.html; then
+              echo "Verified $PAGE_URL"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Public website did not serve the expected game" >&2
+          exit 1

@@ -2,6 +2,8 @@
 
 Faithful recreation of the 1984 Irwin Toy game. This repository is the canonical development location.
 
+**Play online:** [Globetrotters](https://infiltrator-projects.github.io/Globetrotters/) (requires the GitHub Pages deployment to be enabled). The website is automatically built and HTTP-tested on main; no local installation, browser command or archive is needed.
+
 **Priority 1: original board, 1:1.** Preserve every printed city, unnamed location, land edge, cruise stop, category, route junction, and board position. No synthetic geography is allowed in the authentic edition. Cross-edition photographs remain comparison evidence, not automatic proof of identity.
 
 - `playtest/Globetrotters.html`: imported playable 0.3.0 reconstruction, not authentic. Its source is split into data, engine, UI and template. Rebuild with `node playtest/build.js`.
