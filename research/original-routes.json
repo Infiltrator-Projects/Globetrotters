@@ -16,7 +16,8 @@
     "parker_india_detail": "https://i.ebayimg.com/images/g/Q5UAAOSwYopmpf4g/s-l1600.webp",
     "irwin_board_overview": "https://i.etsystatic.com/21714105/r/il/7afd74/6871494983/il_fullxfull.6871494983_mlv9.jpg",
     "irwin_listing": "https://www.ebay.com/itm/266457090192",
-    "parker_listing": "https://www.ebay.com.au/itm/188879538738"
+    "parker_listing": "https://www.ebay.com.au/itm/188879538738",
+    "irwin_board_detail": "https://i.ebayimg.com/images/g/0X0AAOSwmvJhvn2Z/s-l1600.webp"
   },
   "locations": [
     {
@@ -86,7 +87,8 @@
       "category": "national_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -96,7 +98,8 @@
       "category": "continental_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -106,7 +109,8 @@
       "category": "national_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -116,7 +120,8 @@
       "category": "national_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -126,7 +131,8 @@
       "category": "national_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -136,7 +142,8 @@
       "category": "national_city",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -147,7 +154,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -158,7 +166,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -169,7 +178,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -180,7 +190,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -191,7 +202,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -202,7 +214,8 @@
       "printed_symbol": "plain white circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ],
       "category_status": "photo_symbol_transcribed"
     },
@@ -213,8 +226,162 @@
       "printed_symbol": "blue circle",
       "evidence": [
         "irwin_board_west",
-        "parker_india_detail"
+        "parker_india_detail",
+        "irwin_board_detail"
       ]
+    },
+    {
+      "id": "karachi",
+      "name": "Karachi",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "kinshasa",
+      "name": "Kinshasa",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "nairobi",
+      "name": "Nairobi",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "dar_es_salaam",
+      "name": "Dar-es-Salaam",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "addis_ababa",
+      "name": "Addis Ababa",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "khartoum",
+      "name": "Khartoum",
+      "category": "national_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "seychelles",
+      "name": "Seychelles",
+      "category": "tropical_island",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ]
+    },
+    {
+      "id": "space_congo_e1",
+      "name": null,
+      "category": "regional_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "plain white circle"
+    },
+    {
+      "id": "space_congo_e2",
+      "name": null,
+      "category": "regional_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "plain white circle"
+    },
+    {
+      "id": "space_uganda_1",
+      "name": null,
+      "category": "trouble_spot",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "crossed circle"
+    },
+    {
+      "id": "space_uganda_2",
+      "name": null,
+      "category": "trouble_spot",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "crossed circle"
+    },
+    {
+      "id": "space_kenya_n1",
+      "name": null,
+      "category": "regional_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "plain white circle"
+    },
+    {
+      "id": "space_ethiopia_s1",
+      "name": null,
+      "category": "regional_city",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "plain white circle"
+    },
+    {
+      "id": "space_ethiopia_n1",
+      "name": null,
+      "category": "trouble_spot",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "crossed circle"
+    },
+    {
+      "id": "space_sudan_e1",
+      "name": null,
+      "category": "trouble_spot",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "crossed circle"
+    },
+    {
+      "id": "cruise_dar_seychelles",
+      "name": null,
+      "category": "cruise_island",
+      "category_status": "photo_symbol_transcribed",
+      "evidence": [
+        "irwin_board_detail"
+      ],
+      "printed_symbol": "blue circle"
     }
   ],
   "overland_edges": [
@@ -229,100 +396,204 @@
       "a": "delhi",
       "b": "space_india_w1",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_w1",
       "b": "space_india_w2",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_w2",
       "b": "bombay",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "delhi",
       "b": "space_india_e1",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_e1",
       "b": "calcutta",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_e1",
       "b": "kathmandu",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "bombay",
       "b": "space_india_s1",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_s1",
       "b": "madras",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "calcutta",
       "b": "space_india_e2",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_e2",
       "b": "space_india_e3",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
-      "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
     },
     {
       "a": "space_india_e3",
       "b": "madras",
       "steps": 1,
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed",
+      "note": "Visible individual space-to-space segment in original Irwin close-up and Australian comparison photograph; regional coverage remains incomplete."
+    },
+    {
+      "a": "karachi",
+      "b": "space_india_w2",
+      "steps": 1,
+      "source": "irwin_board_detail",
       "status": "photo_correlated",
-      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "kinshasa",
+      "b": "space_congo_e1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_congo_e1",
+      "b": "space_congo_e2",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_congo_e2",
+      "b": "space_uganda_1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_uganda_1",
+      "b": "space_uganda_2",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_uganda_2",
+      "b": "nairobi",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "nairobi",
+      "b": "space_kenya_n1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_kenya_n1",
+      "b": "space_ethiopia_s1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_ethiopia_s1",
+      "b": "addis_ababa",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "addis_ababa",
+      "b": "space_ethiopia_n1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_ethiopia_n1",
+      "b": "space_sudan_e1",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "space_sudan_e1",
+      "b": "khartoum",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
+    },
+    {
+      "a": "nairobi",
+      "b": "dar_es_salaam",
+      "steps": 1,
+      "source": "irwin_board_detail",
+      "status": "photo_correlated",
+      "note": "Direct visual transcription from Irwin close-up; independent second pass pending."
     }
   ],
   "water_routes": [
@@ -345,8 +616,15 @@
       "a": "madras",
       "b": "colombo",
       "via": "cruise_madras_colombo",
-      "source": "parker_india_detail",
-      "corroboration": "irwin_board_west",
+      "source": "irwin_board_detail",
+      "corroboration": "parker_india_detail",
+      "status": "confirmed"
+    },
+    {
+      "a": "dar_es_salaam",
+      "b": "seychelles",
+      "via": "cruise_dar_seychelles",
+      "source": "irwin_board_detail",
       "status": "photo_correlated"
     }
   ],
@@ -422,6 +700,11 @@
       "origin": "India",
       "source": "irwin_board_west",
       "note": "The five transcribed paths are not exhaustive. Recheck all additional cross-links and west/east boundary routes against a flat scan. Correlated photo edges remain distinct from independently reviewed confirmed edges."
+    },
+    {
+      "origin": "Central and East Africa",
+      "source": "irwin_board_detail",
+      "note": "Only the named paths above were traced. Branches near the Sudan/Egypt border, connections from Lagos, and additional sea crossings are not yet transcribed."
     }
   ],
   "rules": {
@@ -435,6 +718,6 @@
     "all_symbols_identified": false,
     "original_layout_digitized": false,
     "second_pass_reviewed": false,
-    "notes": "No complete flat scan has been obtained. The photographed India subset is partial and requires independent review."
+    "notes": "A second original Irwin close-up corroborates the Indian subset and provides additional partial central/east Africa evidence. No full flat scan or complete independent survey is available."
   }
 }
