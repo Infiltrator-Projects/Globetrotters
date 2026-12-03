@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "a": "Abidjan",
+    "b": "Colombo"
+  },
+  {
+    "id": 2,
+    "a": "Acapulco",
+    "b": "Rome"
+  },
+  {
+    "id": 3,
+    "a": "Addis Ababa",
+    "b": "Athens"
+  },
+  {
+    "id": 4,
+    "a": "Adelaide",
+    "b": "Vancouver"
+  },
+  {
+    "id": 5,
+    "a": "Antananarivo",
+    "b": "Greenland"
+  },
+  {
+    "id": 6,
+    "a": "Antarctic Peninsula",
+    "b": "Port Moresby"
+  },
+  {
+    "id": 7,
+    "a": "Baghdad",
+    "b": "Ho Chi Minh City"
+  },
+  {
+    "id": 8,
+    "a": "Bangkok",
+    "b": "New Orleans"
+  },
+  {
+    "id": 9,
+    "a": "Belgrade",
+    "b": "Kalgoorlie"
+  },
+  {
+    "id": 10,
+    "a": "Berlin",
+    "b": "Buenos Aires"
+  },
+  {
+    "id": 11,
+    "a": "Bogota",
+    "b": "Melbourne"
+  },
+  {
+    "id": 12,
+    "a": "Boston",
+    "b": "Barcelona"
+  },
+  {
+    "id": 13,
+    "a": "Brasilia",
+    "b": "Budapest"
+  },
+  {
+    "id": 14,
+    "a": "Brisbane",
+    "b": "Bombay"
+  },
+  {
+    "id": 15,
+    "a": "Cairo",
+    "b": "Tahiti"
+  },
+  {
+    "id": 16,
+    "a": "Calgary",
+    "b": "Johannesburg"
+  },
+  {
+    "id": 17,
+    "a": "Canton",
+    "b": "New York"
+  },
+  {
+    "id": 18,
+    "a": "Cape Town",
+    "b": "San Francisco"
+  },
+  {
+    "id": 19,
+    "a": "Casablanca",
+    "b": "Kuala Lumpur"
+  },
+  {
+    "id": 20,
+    "a": "Chicago",
+    "b": "Alexandria"
+  },
+  {
+    "id": 21,
+    "a": "Darwin",
+    "b": "Northwest Territories"
+  },
+  {
+    "id": 22,
+    "a": "Denver",
+    "b": "Brussels"
+  },
+  {
+    "id": 23,
+    "a": "Fiji",
+    "b": "Rio de Janeiro"
+  },
+  {
+    "id": 24,
+    "a": "Glasgow",
+    "b": "Leningrad"
+  },
+  {
+    "id": 25,
+    "a": "Guadalajara",
+    "b": "Atlanta"
+  },
+  {
+    "id": 26,
+    "a": "Hanoi",
+    "b": "Jerusalem"
+  },
+  {
+    "id": 27,
+    "a": "Havana",
+    "b": "Warsaw"
+  },
+  {
+    "id": 28,
+    "a": "Helsinki",
+    "b": "Lisbon"
+  },
+  {
+    "id": 29,
+    "a": "Hobart",
+    "b": "Hawaii"
+  },
+  {
+    "id": 30,
+    "a": "Istanbul",
+    "b": "Auckland"
+  },
+  {
+    "id": 31,
+    "a": "Jakarta",
+    "b": "Kinshasa"
+  },
+  {
+    "id": 32,
+    "a": "Kathmandu",
+    "b": "Lagos"
+  },
+  {
+    "id": 33,
+    "a": "Kiev",
+    "b": "Guatemala City"
+  },
+  {
+    "id": 34,
+    "a": "La Paz",
+    "b": "Dallas"
+  },
+  {
+    "id": 35,
+    "a": "London",
+    "b": "Philadelphia"
+  },
+  {
+    "id": 36,
+    "a": "Los Angeles",
+    "b": "Canberra"
+  },
+  {
+    "id": 37,
+    "a": "Madrid",
+    "b": "Karachi"
+  },
+  {
+    "id": 38,
+    "a": "Majorca",
+    "b": "Tokyo"
+  },
+  {
+    "id": 39,
+    "a": "Mexico City",
+    "b": "Algiers"
+  },
+  {
+    "id": 40,
+    "a": "Miami",
+    "b": "Montevideo"
+  },
+  {
+    "id": 41,
+    "a": "Monte Carlo",
+    "b": "Seychelles"
+  },
+  {
+    "id": 42,
+    "a": "Montreal",
+    "b": "Copenhagen"
+  },
+  {
+    "id": 43,
+    "a": "Moscow",
+    "b": "Madras"
+  },
+  {
+    "id": 44,
+    "a": "Munich",
+    "b": "Manila"
+  },
+  {
+    "id": 45,
+    "a": "Nairobi",
+    "b": "St. Louis"
+  },
+  {
+    "id": 46,
+    "a": "Osaka",
+    "b": "Sao Paulo"
+  },
+  {
+    "id": 47,
+    "a": "Oslo",
+    "b": "Taipei"
+  },
+  {
+    "id": 48,
+    "a": "Paris",
+    "b": "Las Vegas"
+  },
+  {
+    "id": 49,
+    "a": "Peking",
+    "b": "Dar-es-Salaam"
+  },
+  {
+    "id": 50,
+    "a": "Perth",
+    "b": "Calcutta"
+  },
+  {
+    "id": 51,
+    "a": "Prague",
+    "b": "Quito"
+  },
+  {
+    "id": 52,
+    "a": "Rangoon",
+    "b": "Caracas"
+  },
+  {
+    "id": 53,
+    "a": "Riyadh",
+    "b": "Queen Maud Land"
+  },
+  {
+    "id": 54,
+    "a": "San Diego",
+    "b": "Yokohama"
+  },
+  {
+    "id": 55,
+    "a": "San Jose",
+    "b": "Minneapolis"
+  },
+  {
+    "id": 56,
+    "a": "Seattle",
+    "b": "Amsterdam"
+  },
+  {
+    "id": 57,
+    "a": "Seoul",
+    "b": "Damascus"
+  },
+  {
+    "id": 58,
+    "a": "Siberia",
+    "b": "Santiago"
+  },
+  {
+    "id": 59,
+    "a": "Singapore",
+    "b": "Florence"
+  },
+  {
+    "id": 60,
+    "a": "Stockholm",
+    "b": "Tunis"
+  },
+  {
+    "id": 61,
+    "a": "Sun City",
+    "b": "Sydney"
+  },
+  {
+    "id": 62,
+    "a": "Teheran",
+    "b": "Dublin"
+  },
+  {
+    "id": 63,
+    "a": "Toronto",
+    "b": "Macao"
+  },
+  {
+    "id": 64,
+    "a": "Tripoli",
+    "b": "Lima"
+  },
+  {
+    "id": 65,
+    "a": "Vienna",
+    "b": "Delhi"
+  },
+  {
+    "id": 66,
+    "a": "Washington",
+    "b": "Shanghai"
+  },
+  {
+    "id": 67,
+    "a": "West Indies",
+    "b": "Mar del Plata"
+  },
+  {
+    "id": 68,
+    "a": "Wilkes Land",
+    "b": "Reykjavik"
+  },
+  {
+    "id": 69,
+    "a": "Winnipeg",
+    "b": "Khartoum"
+  },
+  {
+    "id": 70,
+    "a": "Zurich",
+    "b": "Hong Kong"
+  }
+]

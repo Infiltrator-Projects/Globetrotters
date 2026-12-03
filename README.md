@@ -5,6 +5,7 @@ Faithful recreation of the 1984 Irwin Toy game. This repository is the canonical
 **Priority 1: original board, 1:1.** Preserve every printed city, unnamed location, land edge, cruise stop, category, route junction, and board position. No synthetic geography is allowed in the authentic edition. Cross-edition photographs remain comparison evidence, not automatic proof of identity.
 
 - `playtest/Globetrotters.html`: imported playable 0.3.0 reconstruction, not authentic. Its source is split into data, engine, UI and template. Rebuild with `node playtest/build.js`.
+- `godot/project.godot`: supplied native Godot 4 prototype, imported with all six original source files unchanged; not runtime-tested or an authenticated board implementation.
 - `research/original-routes.json`: partial original-board evidence and movement constraints. Photo-correlated segments await second-pass independent review.
 - `research/parker-board-photo-routes.json`: separately maintained Australian printing evidence.
 - `src/board-validator.js`: structural evidence checks and strict authentic-release gate. `node tests/board.test.js` validates partial evidence and tests that incomplete boards cannot be released as authentic.
