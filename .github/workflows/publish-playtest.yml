@@ -33,6 +33,7 @@ jobs:
           npm test
           npm run test:game
           node --check playtest/visual.js
+          node --check playtest/cards.js
           node --check playtest/board-art.js
           node --check playtest/data.js
           node --check playtest/engine.js
@@ -69,17 +70,39 @@ jobs:
               assert.deepEqual(await page.locator('#map .printed-panel .printed-title').allTextContents(), ['ADVENTURE','ADVENTURE','TRAVEL AGENT','JACKPOT']);
               assert.equal(await page.locator('#map .travel-routes .route').count(), await page.evaluate(() => N.reduce((total,n) => total + ['land','water'].reduce((sum,mode) => sum + L[n][mode].filter(m => n<m).length,0),0)));
               assert.equal(await page.locator('#map .place').count(), 140);
-              assert.equal(await page.locator('#deckArt img').count(), 3);
-              await page.waitForFunction(() => [...document.querySelectorAll('#deckArt img')].every(img => img.complete && img.naturalWidth > 0));
+              assert.equal(await page.locator('#deckArt svg.adventure-card').count(), 2);
+              assert.equal(await page.locator('#deckArt svg.airline-card').count(), 1);
+              assert.equal(await page.locator('#deckArt img, #private img').count(), 0);
+              assert.equal(await page.locator('#private svg.cheque-card').count(), 1);
+              assert.deepEqual(await page.locator('#deckArt .ticket-city').allTextContents(), ['JAKARTA','KINSHASA']);
+              assert.ok(await page.evaluate(() => [...document.querySelectorAll('#deckArt .ticket-city')].every(t => t.getCTM().a > 0 && t.getCTM().d > 0 && t.getCTM().b === 0 && t.getCTM().c === 0)));
+              assert.ok(await page.evaluate(() => {
+                const host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-10000px;top:0;width:480px'; document.body.append(host);
+                try {
+                  return DATA.tickets.length === 70 && DATA.tickets.every(t => {
+                    const art = ticketArtwork(t); host.replaceChildren(art);
+                    return [...art.querySelectorAll('.ticket-city')].every((city,i) => {
+                      const b=city.getBBox(), left=6+i*234+7, right=left+220;
+                      return b.width>0 && b.x>=left && b.x+b.width<=right && city.getCTM().a>0 && city.getCTM().d>0;
+                    });
+                  });
+                } finally { host.remove(); }
+              }));
               await page.locator('#allLabels').check();
               assert.equal(await page.locator('#map .city-label').count(), 140);
               await page.locator('#allLabels').uncheck();
               await page.locator('#photoView').click();
+              assert.equal(await page.locator('#deckArt').isVisible(), false);
+              await page.locator('#referenceArt summary').click();
+              assert.equal(await page.locator('#componentReferences img').count(), 4);
+              await page.waitForFunction(() => [...document.querySelectorAll('#componentReferences img')].every(img => img.complete && img.naturalWidth > 0));
               await page.locator('#map .original-photo').waitFor({state:'visible'});
               await page.waitForFunction(() => document.querySelector('#map .original-photo').naturalWidth === 1600);
               await page.locator('#boardZoom').selectOption('1.8');
               assert.equal(await page.locator('#map .original-photo').evaluate(img => img.style.width), '180%');
               await page.locator('#routeView').click();
+              assert.equal(await page.locator('#referenceArt').isVisible(), false);
+              assert.equal(await page.locator('#deckArt').isVisible(), true);
               await page.locator('#map svg').waitFor({state:'visible'});
               assert.equal(await page.locator('#map svg').evaluate(svg => svg.style.width), '180%');
               await page.locator('#boardZoom').selectOption('1');
