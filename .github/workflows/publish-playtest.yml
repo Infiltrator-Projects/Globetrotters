@@ -21,10 +21,10 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Validate source and rebuild playtest
@@ -40,7 +40,7 @@ jobs:
       - name: Smoke test local browser
         run: |
           set -euo pipefail
-          npm install --no-save --package-lock=false playwright@1.51.1
+          npm install --no-save --package-lock=false playwright@1.55.1
           npx playwright install --with-deps chromium
           node <<'JS'
           const { chromium } = require('playwright');
