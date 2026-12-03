@@ -1,0 +1,88 @@
+name: Publish browser playtest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'playtest/**'
+      - 'tests/**'
+      - 'src/**'
+      - 'research/**'
+      - 'package.json'
+      - '.github/workflows/publish-playtest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: globetrotters-playtest-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate source and rebuild playtest
+        run: |
+          set -euo pipefail
+          npm test
+          node --check playtest/data.js
+          node --check playtest/engine.js
+          node --check playtest/ui.js
+          npm run build:playtest
+          test -s playtest/Globetrotters.html
+          git diff --exit-code -- playtest/Globetrotters.html
+      - name: Smoke test local browser
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false playwright@1.51.1
+          npx playwright install --with-deps chromium
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const assert = require('node:assert/strict');
+          const { pathToFileURL } = require('node:url');
+          const path = require('node:path');
+          (async () => {
+            const browser = await chromium.launch({headless:true});
+            try {
+              const page = await browser.newPage();
+              const errors = [];
+              page.on('pageerror', error => errors.push(error.message));
+              await page.goto(pathToFileURL(path.resolve('playtest/Globetrotters.html')).href);
+              await page.locator('#count').selectOption('2');
+              await page.locator('#seats select').nth(1).selectOption('Human');
+              await page.locator('#start').click();
+              await page.locator('#game').waitFor({state:'visible'});
+              assert.equal(await page.locator('#players .player').count(), 2);
+              assert.ok(await page.locator('#map svg').count());
+              assert.ok(await page.locator('#actions button').count());
+              await page.locator('#actions button').first().click();
+              assert.equal(await page.locator('#error').textContent(), '');
+              assert.deepEqual(errors, []);
+            } finally { await browser.close(); }
+          })().catch(error => { console.error(error); process.exitCode=1; });
+          JS
+      - name: Package and publish immutable prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists. Increment package.json version for a new publication."
+            exit 0
+          fi
+          mkdir -p dist
+          cp playtest/Globetrotters.html dist/
+          printf '%s\n' "Globetrotters $version browser playtest" "Extract the ZIP and open Globetrotters.html in a modern browser." "This is a provisional reconstruction, not a verified original board or a native Godot executable." "Source commit: $GITHUB_SHA" > dist/README.txt
+          (cd dist && zip -q "Globetrotters-$version-Playtest.zip" Globetrotters.html README.txt)
+          (cd dist && sha256sum Globetrotters.html "Globetrotters-$version-Playtest.zip" > SHA256SUMS.txt)
+          gh release create "$tag" --target "$GITHUB_SHA" --prerelease --title "Globetrotters $version browser playtest" --notes "Playable reconstruction for testing. Original routes and cards remain incomplete. Browser startup smoke test and partial-board integrity checks passed. Source: $GITHUB_SHA. Extract the ZIP and open Globetrotters.html." dist/Globetrotters.html "dist/Globetrotters-$version-Playtest.zip" dist/SHA256SUMS.txt
+          gh release view "$tag" --json tagName,isPrerelease,assets,url
