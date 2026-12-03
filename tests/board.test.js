@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {inspectBoard}=require('../src/board-validator');
+const board=require('../research/original-routes.json');
+const data=require('../playtest/data.js');
+const requiredNames=Object.keys(data.locations);
+const partial=inspectBoard(board);
+assert.deepEqual(partial.errors,[]);
+assert.equal(inspectBoard(board,{strict:true,requiredNames}).ready,false);
+const bad=structuredClone(board);bad.overland_edges.push({...bad.overland_edges[0],steps:2});assert.ok(inspectBoard(bad).errors.length);
+const duplicate=structuredClone(board);duplicate.overland_edges.push({...duplicate.overland_edges[0]});assert.ok(inspectBoard(duplicate).errors.some(e=>e.includes('Duplicate')));
+const water=structuredClone(board);water.water_routes.push({a:'seattle',b:'tahiti',via:'lima_tahiti_cruise',status:'confirmed',source:'demo'});assert.ok(inspectBoard(water).errors.some(e=>e.includes('contradicts')));
+const wrong=structuredClone(board);wrong.water_routes[0].via='seattle';assert.ok(inspectBoard(wrong).errors.some(e=>e.includes('cruise')));
+console.log('Board evidence integrity passed; authentic release remains blocked.');

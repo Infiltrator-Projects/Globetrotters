@@ -1,13 +1,12 @@
 # Globetrotters
 
-Digital recreation of the 1984 Irwin Toy travel board game. The repository is the canonical development location.
+Faithful recreation of the 1984 Irwin Toy game. This repository is the canonical development location.
 
-## Current priority: original board routes
+**Priority 1: original board, 1:1.** Preserve every printed city, unnamed location, land edge, cruise stop, category, route junction, and board position. No synthetic geography is allowed in the authentic edition. Cross-edition photographs remain comparison evidence, not automatic proof of identity.
 
-The previous downloadable 0.3.0 browser playtest uses reconstructed geography and card effects. It must not be represented as a faithful original. The existing playtest source archive has not yet been imported here.
+- `playtest/Globetrotters.html`: imported playable 0.3.0 reconstruction, not authentic. Its source is split into data, engine, UI and template. Rebuild with `node playtest/build.js`.
+- `research/original-routes.json`: partial original-board evidence and movement constraints. Photo-correlated segments await second-pass independent review.
+- `research/parker-board-photo-routes.json`: separately maintained Australian printing evidence.
+- `src/board-validator.js`: structural evidence checks and strict authentic-release gate. `node tests/board.test.js` validates partial evidence and tests that incomplete boards cannot be released as authentic.
 
-Recover the Irwin board as a graph of individual playable spaces, preserving original labels, location types, overland connections, and cruise islands. Do not infer an original edge from geography or airline tickets. A dice roll is a bound on the number of overland edges, not an exact movement requirement. Water routes are separate, two-turn journeys.
-
-`research/original-routes.json` records source-backed edges and movement constraints independently of the synthetic playtest graph. Unknowns must remain unknown until authenticated; incomplete data is not a playable original map. Alternative printings are comparison evidence until their topology is verified.
-
-Primary sources: [demonstration booklet](https://www.houseofgames.ca/Rules/Globetrotters_(1)_Rules.html), [official rules](https://www.houseofgames.ca/Rules/Globetrotters_(2)_Rules.html), [component inventory](https://magisterrex.wordpress.com/2011/06/22/whats-in-that-game-box-globetrotters-irwin-toy-1984/).
+The available photographs are oblique, partly covered by components, or have insufficient resolution. A full flat scan or overlapping detailed photographs of all original board regions are still needed. No claim of complete route recovery or visual fidelity is made. The historical source data is separate from the playable reconstruction.

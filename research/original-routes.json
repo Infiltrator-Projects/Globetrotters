@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "edition": "Irwin Toy 1984",
   "complete": false,
   "status": "partial evidence, not a playable map",
@@ -11,7 +11,12 @@
       "https://www.etsy.com/listing/1890811710/english-1984-globetrotters-board-game-of",
       "https://www.ebay.com.au/itm/188879538738",
       "https://boardgamegeek.com/boardgame/2401/globetrotters"
-    ]
+    ],
+    "irwin_board_west": "https://i.ebayimg.com/images/g/JR4AAOSwawxhvn2V/s-l1600.webp",
+    "parker_india_detail": "https://i.ebayimg.com/images/g/Q5UAAOSwYopmpf4g/s-l1600.webp",
+    "irwin_board_overview": "https://i.etsystatic.com/21714105/r/il/7afd74/6871494983/il_fullxfull.6871494983_mlv9.jpg",
+    "irwin_listing": "https://www.ebay.com/itm/266457090192",
+    "parker_listing": "https://www.ebay.com.au/itm/188879538738"
   },
   "locations": [
     {
@@ -74,6 +79,142 @@
       "name": null,
       "category": "cruise_island",
       "note": "Internal identifier, not an original printed name"
+    },
+    {
+      "id": "delhi",
+      "name": "Delhi",
+      "category": "national_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "bombay",
+      "name": "Bombay",
+      "category": "continental_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "madras",
+      "name": "Madras",
+      "category": "national_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "calcutta",
+      "name": "Calcutta",
+      "category": "national_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "kathmandu",
+      "name": "Kathmandu",
+      "category": "national_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "colombo",
+      "name": "Colombo",
+      "category": "national_city",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_w1",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_w2",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_s1",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_e1",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_e2",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "space_india_e3",
+      "name": null,
+      "category": "regional_city",
+      "printed_symbol": "plain white circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ],
+      "category_status": "photo_symbol_transcribed"
+    },
+    {
+      "id": "cruise_madras_colombo",
+      "name": null,
+      "category": "cruise_island",
+      "printed_symbol": "blue circle",
+      "evidence": [
+        "irwin_board_west",
+        "parker_india_detail"
+      ]
     }
   ],
   "overland_edges": [
@@ -83,6 +224,105 @@
       "steps": 1,
       "source": "demo",
       "status": "confirmed"
+    },
+    {
+      "a": "delhi",
+      "b": "space_india_w1",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_w1",
+      "b": "space_india_w2",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_w2",
+      "b": "bombay",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "delhi",
+      "b": "space_india_e1",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_e1",
+      "b": "calcutta",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_e1",
+      "b": "kathmandu",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "bombay",
+      "b": "space_india_s1",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_s1",
+      "b": "madras",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "calcutta",
+      "b": "space_india_e2",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_e2",
+      "b": "space_india_e3",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
+    },
+    {
+      "a": "space_india_e3",
+      "b": "madras",
+      "steps": 1,
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated",
+      "note": "Individual visible space-to-space segment; original photograph is oblique and second-pass tracing remains necessary."
     }
   ],
   "water_routes": [
@@ -100,6 +340,14 @@
       "source": "demo",
       "status": "provisional",
       "note": "Booklet mentions travel in the direction of Hawaii; exact segment endpoints and intervening islands not verified."
+    },
+    {
+      "a": "madras",
+      "b": "colombo",
+      "via": "cruise_madras_colombo",
+      "source": "parker_india_detail",
+      "corroboration": "irwin_board_west",
+      "status": "photo_correlated"
     }
   ],
   "movement_constraints": [
@@ -138,6 +386,18 @@
       "to": "miami",
       "max_steps": 10,
       "source": "demo"
+    },
+    {
+      "from": "winnipeg",
+      "to": "seattle",
+      "max_steps": 9,
+      "source": "demo"
+    },
+    {
+      "from": "seattle",
+      "to": "las_vegas",
+      "max_steps": 10,
+      "source": "demo"
     }
   ],
   "negative_constraints": [
@@ -157,11 +417,24 @@
       "origin": "vancouver",
       "source": "demo",
       "note": "The illustrated turn mentions a regional city two steps away and trouble spots at three or four steps; identities and branching are unverified. Do not invent nodes or infer a unique path."
+    },
+    {
+      "origin": "India",
+      "source": "irwin_board_west",
+      "note": "The five transcribed paths are not exhaustive. Recheck all additional cross-links and west/east boundary routes against a flat scan. Correlated photo edges remain distinct from independently reviewed confirmed edges."
     }
   ],
   "rules": {
     "overland": "One edge per playable space; move at least one and at most roll, land routes only.",
     "water": "First turn ends at cruise island; continue toward selected destination next turn; no reversing.",
     "air": "Ticket destinations are not overland edges."
+  },
+  "coverage": {
+    "all_spaces_counted": false,
+    "all_routes_traced": false,
+    "all_symbols_identified": false,
+    "original_layout_digitized": false,
+    "second_pass_reviewed": false,
+    "notes": "No complete flat scan has been obtained. The photographed India subset is partial and requires independent review."
   }
 }
