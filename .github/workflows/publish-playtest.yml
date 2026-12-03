@@ -35,6 +35,7 @@ jobs:
           node --check playtest/visual.js
           node --check playtest/effects.js
           node --check playtest/premium.js
+          node --check playtest/tabletop.js
           node --check playtest/cards.js
           node --check playtest/board-art.js
           node --check playtest/data.js
