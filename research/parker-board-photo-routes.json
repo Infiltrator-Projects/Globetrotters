@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "edition": "Parker Brothers Australian printing (1984 listing)",
+  "status": "comparison transcription; not yet authenticated against Irwin printing",
+  "source": {
+    "listing": "https://www.ebay.com.au/itm/188879538738",
+    "india_detail": "https://i.ebayimg.com/images/g/Q5UAAOSwYopmpf4g/s-l1600.webp",
+    "india_context": "https://i.ebayimg.com/images/g/lVYAAOSwY01mpf4g/s-l1600.webp",
+    "americas": "https://i.ebayimg.com/images/g/bRMAAOSwF~tmpf4j/s-l1600.webp",
+    "africa_europe": "https://i.ebayimg.com/images/g/tlsAAOSwyBFmpf4k/s-l1600.webp"
+  },
+  "notes": [
+    "Internal identifiers beginning with space_ or cruise_ are not printed city names.",
+    "Each consecutive pair in a land path represents one movement edge, not a direct connection between named cities.",
+    "Only clearly visible segments have been transcribed; branching and unnamed-space categories remain incomplete.",
+    "The photo is inverted; all paths are undirected. Do not merge with Irwin graph until cross-edition topology is confirmed."
+  ],
+  "locations": [
+    {
+      "id": "delhi",
+      "name": "Delhi"
+    },
+    {
+      "id": "bombay",
+      "name": "Bombay"
+    },
+    {
+      "id": "madras",
+      "name": "Madras"
+    },
+    {
+      "id": "calcutta",
+      "name": "Calcutta"
+    },
+    {
+      "id": "kathmandu",
+      "name": "Kathmandu"
+    },
+    {
+      "id": "colombo",
+      "name": "Colombo"
+    },
+    {
+      "id": "space_india_w1",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "space_india_w2",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "space_india_s1",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "space_india_e1",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "space_india_e2",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "space_india_e3",
+      "name": null,
+      "printed_symbol": "white circle"
+    },
+    {
+      "id": "cruise_madras_colombo",
+      "name": null,
+      "printed_symbol": "blue circle"
+    }
+  ],
+  "land_paths": [
+    {
+      "nodes": [
+        "delhi",
+        "space_india_w1",
+        "space_india_w2",
+        "bombay"
+      ],
+      "status": "photo transcribed"
+    },
+    {
+      "nodes": [
+        "delhi",
+        "space_india_e1",
+        "calcutta"
+      ],
+      "status": "photo transcribed"
+    },
+    {
+      "nodes": [
+        "space_india_e1",
+        "kathmandu"
+      ],
+      "status": "photo transcribed"
+    },
+    {
+      "nodes": [
+        "bombay",
+        "space_india_s1",
+        "madras"
+      ],
+      "status": "photo transcribed"
+    },
+    {
+      "nodes": [
+        "calcutta",
+        "space_india_e2",
+        "space_india_e3",
+        "madras"
+      ],
+      "status": "photo transcribed"
+    }
+  ],
+  "water_routes": [
+    {
+      "a": "madras",
+      "via": "cruise_madras_colombo",
+      "b": "colombo",
+      "status": "photo transcribed"
+    }
+  ]
+}
