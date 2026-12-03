@@ -1,0 +1,17 @@
+{
+  "source": "Owner photographs provided 2026-12-03",
+  "copyright_line_visible": "©1984 Isovoy Inc. All rights reserved.",
+  "status": "Original board photographs received; route graph transcription and verification pending",
+  "continental_city_memories": {
+    "North America": ["Miami", "Montreal", "San Francisco", "Vancouver", "Washington"],
+    "South America": ["Buenos Aires", "Caracas", "Mexico City"],
+    "Africa": ["Casablanca", "Johannesburg"],
+    "Europe": ["Amsterdam", "Madrid", "Moscow", "Rome"],
+    "Asia": ["Bangkok", "Bombay", "Peking"],
+    "Oceania": ["Manila", "Melbourne", "Singapore"]
+  },
+  "card_faces_photographed": {"Americas and Africa": 30, "Eurasia and Oceania": 30},
+  "card_entries_per_face": 15,
+  "card_status": "60 photographed faces inventoried by batch count; unique faces, exact text and effects still require transcription and review",
+  "visual_status": "Actual rectified photograph and component crops included in the playtest. The interactive drawing is an approximate vector reconstruction, not a verified original route graph."
+}
