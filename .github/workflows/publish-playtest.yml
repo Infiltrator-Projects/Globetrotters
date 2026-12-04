@@ -2,7 +2,7 @@ name: Build and publish Globetrotters
 on:
   push:
     branches: [main]
-    paths: ['playtest/**', 'desktop/**', 'tests/**', 'src/**', 'research/**', 'package.json', '.github/workflows/publish-playtest.yml']
+    paths: ['playtest/**', 'desktop/**', 'tests/**', 'src/**', 'research/**', 'package.json', '.gitattributes', '.github/workflows/publish-playtest.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,6 +48,16 @@ jobs:
         run: npm install --no-audit --no-fund --package-lock=false
       - name: Install packaged application test harness
         run: npm install --no-save --package-lock=false playwright@1.55.1
+      - name: Verify deterministic Windows rebuild before packaging
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm run build:playtest
+          if ($LASTEXITCODE -ne 0) { throw 'Rebuild failed' }
+          $actual = (Get-FileHash playtest/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661') { throw "Windows rebuild mismatch: $actual" }
+          git diff --exit-code -- playtest/Globetrotters.html
+          if ($LASTEXITCODE -ne 0) { throw 'Rebuild changed approved game' }
       - name: Package bundled Windows x64 executable
         run: npm run package:win
         env:
