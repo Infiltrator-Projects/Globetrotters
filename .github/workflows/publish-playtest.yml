@@ -84,6 +84,11 @@ jobs:
           if ($actual -ne (Get-FileHash _verified_browser/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()) { throw "Windows rebuild mismatch: $actual" }
           git diff --exit-code -- playtest/Globetrotters.html
           if ($LASTEXITCODE -ne 0) { throw 'Rebuild changed approved game' }
+      - name: Preflight PowerShell and verify bundled tunnel download
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          ./desktop/fetch-tunnel.ps1
       - name: Package bundled Windows x64 executable
         run: npm run package:win
         env:

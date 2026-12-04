@@ -1,4 +1,10 @@
 $ErrorActionPreference = 'Stop'
+# Use PowerShell 7, as verified by the live internet qualification job.
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'PowerShell 7 is required for Windows packaging.' }
+Import-Module Microsoft.PowerShell.Utility -ErrorAction Stop
+Import-Module Microsoft.PowerShell.Management -ErrorAction Stop
+Get-Command Get-FileHash, Invoke-WebRequest -ErrorAction Stop | Out-Null
+$ProgressPreference = 'SilentlyContinue'
 $target = Join-Path $PSScriptRoot 'hosting'
 New-Item -ItemType Directory -Force -Path $target | Out-Null
 $exe = Join-Path $target 'cloudflared.exe'

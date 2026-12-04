@@ -1,6 +1,6 @@
 {
   "name": "globetrotters",
-  "version": "0.19.0",
+  "version": "0.19.1",
   "description": "Globetrotters desktop board game playtest",
   "private": true,
   "main": "desktop/main.cjs",
@@ -8,7 +8,7 @@
     "build:playtest": "node playtest/build.js",
     "test:game": "node playtest/rules_test.js && node playtest/trace_test.js && node playtest/test.js && npm run test:ai",
     "start": "npm run build:playtest && electron .",
-    "package:win": "powershell -NoProfile -ExecutionPolicy Bypass -File desktop/fetch-tunnel.ps1 && npm run build:playtest && electron-builder --win dir --x64 --publish never",
+    "package:win": "pwsh -NoProfile -NonInteractive -File desktop/fetch-tunnel.ps1 && npm run build:playtest && electron-builder --win dir --x64 --publish never",
     "package:linux": "npm run build:playtest && electron-builder --linux AppImage --x64",
     "test:ai": "node playtest/ai_test.js",
     "test": "node tests/board.test.js",
