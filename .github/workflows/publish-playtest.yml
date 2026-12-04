@@ -57,9 +57,27 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = 'dist/win-unpacked'
-          foreach ($file in @('Globetrotters.exe','chrome_elf.dll','resources/app.asar','icudtl.dat')) {
-            if (!(Test-Path "$root/$file")) { throw "Missing bundled runtime component: $file" }
+          # Compare the packaged runtime with the actual installed Electron distribution.
+          # Electron does not ship Chrome's chrome_elf.dll. Only files deliberately
+          # transformed/replaced by electron-builder are excluded from byte comparison.
+          $stock = (Resolve-Path 'node_modules/electron/dist').Path
+          $root = (Resolve-Path $root).Path
+          foreach ($file in @('Globetrotters.exe','resources/app.asar','icudtl.dat','resources.pak','ffmpeg.dll','v8_context_snapshot.bin','locales/en-US.pak','LICENSE.electron.txt','LICENSES.chromium.html')) {
+            if (!(Test-Path -LiteralPath (Join-Path $root $file) -PathType Leaf)) { throw "Missing bundled runtime component: $file" }
           }
+          $excluded = @('electron.exe','LICENSE','version','resources/default_app.asar')
+          $verified = 0
+          foreach ($file in (Get-ChildItem -LiteralPath $stock -Recurse -File)) {
+            $relative = [IO.Path]::GetRelativePath($stock, $file.FullName).Replace('\','/')
+            if ($relative -in $excluded) { continue }
+            $target = Join-Path $root $relative
+            if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "Missing Electron distribution file: $relative" }
+            if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash) { throw "Bundled runtime hash mismatch: $relative" }
+            $verified++
+          }
+          if ($verified -lt 20) { throw "Incomplete Electron runtime verification: $verified files" }
+          if ((Get-FileHash -LiteralPath (Join-Path $stock 'LICENSE') -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath (Join-Path $root 'LICENSE.electron.txt') -Algorithm SHA256).Hash) { throw 'Electron license mismatch' }
+          Write-Host "Verified $verified original runtime files against the installed Electron distribution."
           npx --no-install asar extract "$root/resources/app.asar" dist/verify-app
           if ($LASTEXITCODE -ne 0) { throw 'Unable to verify packaged app' }
           $actual = (Get-FileHash dist/verify-app/playtest/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -77,6 +95,21 @@ jobs:
           $zip = "dist/Globetrotters-$version-Windows-x64.zip"
           Compress-Archive -Path $folder -DestinationPath $zip -CompressionLevel Optimal
           if (!(Test-Path $zip)) { throw 'ZIP creation failed' }
+          $verifyDir = 'dist/verify-zip'
+          Expand-Archive -LiteralPath $zip -DestinationPath $verifyDir
+          $source = (Resolve-Path $folder).Path
+          $extracted = (Resolve-Path "$verifyDir/Globetrotters").Path
+          $files = @(Get-ChildItem -LiteralPath $source -Recurse -File)
+          $unpacked = @(Get-ChildItem -LiteralPath $extracted -Recurse -File)
+          if ($files.Count -ne $unpacked.Count) { throw 'ZIP file count mismatch' }
+          foreach ($file in $files) {
+            $relative = [IO.Path]::GetRelativePath($source,$file.FullName)
+            $target = Join-Path $extracted $relative
+            if (!(Test-Path -LiteralPath $target -PathType Leaf)) { throw "ZIP missing $relative" }
+            if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash) { throw "ZIP hash mismatch: $relative" }
+          }
+          node desktop/smoke.cjs "$extracted/Globetrotters.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows executable smoke test failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
