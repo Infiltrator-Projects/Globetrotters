@@ -1,87 +1,118 @@
-name: Publish browser playtest
-
+name: Build and publish Globetrotters
 on:
   push:
     branches: [main]
-    paths:
-      - 'playtest/**'
-      - 'tests/**'
-      - 'src/**'
-      - 'research/**'
-      - 'package.json'
-      - '.github/workflows/publish-playtest.yml'
+    paths: ['playtest/**', 'desktop/**', 'tests/**', 'src/**', 'research/**', 'package.json', '.github/workflows/publish-playtest.yml']
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
 concurrency:
   group: globetrotters-playtest-publication
   cancel-in-progress: false
-
 jobs:
-  publish:
+  browser:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Validate source and rebuild playtest
+      - name: Validate board and rebuild exact approved game
         run: |
           set -euo pipefail
           npm test
           npm run test:game
-          node --check playtest/visual.js
-          node --check playtest/effects.js
-          node --check playtest/premium.js
-          node --check playtest/tabletop.js
-          node --check playtest/cinematic.js
-          node --check playtest/world.js
-          node --check playtest/app-shell.js
-          node --check desktop/main.cjs
-          node --check playtest/cards.js
-          node --check playtest/board-art.js
-          node --check playtest/data.js
-          node --check playtest/engine.js
-          node --check playtest/ui.js
+          for f in playtest/*.js desktop/*.cjs; do node --check "$f"; done
           npm run build:playtest
-          test -s playtest/Globetrotters.html
           git diff --exit-code -- playtest/Globetrotters.html
-      - name: Smoke test local browser
+          echo '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661  playtest/Globetrotters.html' | sha256sum -c -
+      - name: Browser regression
         run: |
-          set -euo pipefail
           npm install --no-save --package-lock=false --omit=dev playwright@1.55.1
           npx playwright install --with-deps chromium
           node playtest/browser_test.js
-      - name: Publish regular release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-game
+          path: playtest/Globetrotters.html
+          if-no-files-found: error
+  windows:
+    needs: browser
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Install packaged application test harness
+        run: npm install --no-save --package-lock=false playwright@1.55.1
+      - name: Package bundled Windows x64 executable
+        run: npm run package:win
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Verify the extracted runtime and exact game payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = 'dist/win-unpacked'
+          foreach ($file in @('Globetrotters.exe','chrome_elf.dll','resources/app.asar','icudtl.dat')) {
+            if (!(Test-Path "$root/$file")) { throw "Missing bundled runtime component: $file" }
+          }
+          npx --no-install asar extract "$root/resources/app.asar" dist/verify-app
+          if ($LASTEXITCODE -ne 0) { throw 'Unable to verify packaged app' }
+          $actual = (Get-FileHash dist/verify-app/playtest/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661') { throw "Packaged game mismatch: $actual" }
+      - name: Smoke test the packaged executable and checkpoint recovery
+        run: npm run test:desktop
+      - name: Create extract-and-play ZIP
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = node -p "require('./package.json').version"
+          $folder = 'dist/Globetrotters'
+          Move-Item dist/win-unpacked $folder
+          @('Globetrotters '+$version+' - Windows x64','Extract the entire ZIP, then double-click Globetrotters.exe.','No installation, separate browser or Node.js required. Keep the bundled files together.','Save files and settings are stored in your Windows user profile.','This is an unsigned playtest build.') | Set-Content "$folder/START-HERE.txt" -Encoding UTF8
+          $zip = "dist/Globetrotters-$version-Windows-x64.zip"
+          Compress-Archive -Path $folder -DestinationPath $zip -CompressionLevel Optimal
+          if (!(Test-Path $zip)) { throw 'ZIP creation failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-portable
+          path: dist/Globetrotters-*-Windows-x64.zip
+          if-no-files-found: error
+  publish:
+    needs: [browser, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-game
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-portable
+          path: dist
+      - name: Publish tested browser and bundled Windows packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           tag="v$version"
-          if gh release view "$tag" --json isDraft,isPrerelease > /tmp/release.json 2>/dev/null; then
-            if jq -e '.isDraft == false and .isPrerelease == true' /tmp/release.json >/dev/null; then
-              # Correct the classification only after verifying that the existing
-              # published payload matches the build that just passed all tests.
-              existing=$(mktemp -d)
-              gh release download "$tag" --pattern Globetrotters.html --dir "$existing"
-              cmp playtest/Globetrotters.html "$existing/Globetrotters.html"
-              gh release edit "$tag" --prerelease=false --latest
-            elif jq -e '.isDraft == false and .isPrerelease == false' /tmp/release.json >/dev/null; then
-              echo "Regular release $tag already exists; version increment required to publish new assets."
-              exit 0
-            else
-              echo "Unexpected draft release state for $tag" >&2
-              exit 1
-            fi
+          zip="Globetrotters-$version-Windows-x64.zip"
+          test -s "dist/$zip"
+          test -s dist/Globetrotters.html
+          (cd dist && sha256sum Globetrotters.html "$zip" > SHA256SUMS.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            mkdir -p /tmp/existing
+            gh release download "$tag" --dir /tmp/existing --pattern Globetrotters.html --pattern "$zip" --pattern SHA256SUMS.txt
+            for f in Globetrotters.html "$zip" SHA256SUMS.txt; do cmp "dist/$f" "/tmp/existing/$f"; done
           else
-            mkdir -p dist
-            cp playtest/Globetrotters.html dist/
-            (cd dist && sha256sum Globetrotters.html > SHA256SUMS.txt)
-            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Browser playtest. Original board routes and cards remain incomplete; this is not the finished native Godot game. Source: $GITHUB_SHA. Open Globetrotters.html in a modern browser." dist/Globetrotters.html dist/SHA256SUMS.txt
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser playtest also included. Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" dist/Globetrotters.html dist/SHA256SUMS.txt
           fi
-          gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq '{tag: .tag_name, draft: .draft, prerelease: .prerelease, assets: [.assets[].name]}' | tee /tmp/latest.json
-          jq -e --arg tag "$tag" '.tag == $tag and .draft == false and .prerelease == false and (.assets | index("Globetrotters.html") != null)' /tmp/latest.json
+          gh release view "$tag" --json isDraft,isPrerelease,assets | jq -e --arg zip "$zip" '.isDraft == false and .isPrerelease == false and (.assets | map(.name) | index($zip) != null)'
