@@ -17,8 +17,11 @@ function tunnelDiagnostic(output){
   .replace(/https?:\/\/[^\s"'<>]+/gi,s=>{try{const u=new URL(s);return u.hostname.endsWith('.trycloudflare.com')?'[invitation address]':u.origin+u.pathname;}catch{return '[address]';}})
   .replace(/\b[A-Za-z0-9_-]{48,}(?:\.[A-Za-z0-9_-]+)*/g,'[redacted]').slice(0,1400);
 }
+function rateLimited(message){
+ return /\b429\b|rate limit|too many requests/i.test(message);
+}
 function retryableTunnel(message){
- return !/\b(401|403|429)\b|rate limit|too many requests|unauthori[sz]ed|access denied|permission denied|unknown flag|flag provided but not defined|invalid configuration|certificate signed by unknown authority/i.test(message);
+ return !/\b(401|403)\b|unauthori[sz]ed|access denied|permission denied|unknown flag|flag provided but not defined|invalid configuration|certificate signed by unknown authority|Hosting was stopped/i.test(message);
 }
 async function terminateChild(child){
  if(!child||child.exitCode!==null||child.signalCode!==null)return;
@@ -26,13 +29,27 @@ async function terminateChild(child){
  if(!child.killed)child.kill();
  await Promise.race([closed,delay(2500)]);
 }
-// The default uses Cloudflare's automatic transport negotiation. If that attempt
-// fails, retry once with HTTP/2, which does not depend on outbound UDP.
+// Rate limits apply to provisioning, not the transport. Back off without
+// switching protocols; only transport failures warrant HTTP/2 fallback.
+// Keep retries bounded and preserve cancellation and permanent errors.
 async function establishTunnel(attempt,wait=delay){
  const failures=[];
- for(const protocol of ['auto','http2']){
+ const backoffs=[15000,30000,60000];
+ let protocol='auto',rateRetries=0;
+ for(;;){
   try{return await attempt(protocol);}
-  catch(e){failures.push(protocol+': '+e.message);if(!retryableTunnel(e.message)||protocol==='http2')break;await wait(2000);}
+  catch(e){
+   failures.push(protocol+': '+e.message);
+   if(!retryableTunnel(e.message))break;
+   if(rateLimited(e.message)){
+    if(rateRetries===backoffs.length)break;
+    await wait(backoffs[rateRetries++]);
+    continue;
+   }
+   if(protocol==='http2')break;
+   protocol='http2';
+   await wait(2000);
+  }
  }
  throw Error('Unable to start internet hosting. '+failures.join(' | '));
 }
@@ -64,6 +81,12 @@ function makeHost({tunnelExe}={}){
     }
     throw Error('Tunnel readiness timed out. '+[tunnelDiagnostic(output),lastProbe].filter(Boolean).join(' · '));
    }finally{if(!ready)await terminateChild(child);}
+  },async ms=>{
+   const deadline=Date.now()+ms;
+   while(Date.now()<deadline){
+    if(current!==c)throw Error('Hosting was stopped.');
+    await delay(Math.min(250,Math.max(0,deadline-Date.now())));
+   }
   });
  }
  async function start(options){
