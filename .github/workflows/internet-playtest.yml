@@ -1,0 +1,22 @@
+name: Verify live internet friend hosting
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/internet-playtest.yml', 'qa/internet-host.cjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  internet:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install and verify official tunnel executable
+        shell: pwsh
+        run: ./desktop/fetch-tunnel.ps1
+      - name: Verify live public HTTPS hosting
+        run: node qa/internet-host.cjs
