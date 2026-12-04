@@ -7,30 +7,64 @@ const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:
 const {once}=require('node:events');
 const {setTimeout:delay}=require('node:timers/promises');
 const TUNNEL_SHA='555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113';
+// Preserve useful failure details, but never display credentials, provisioning
+// URLs with query strings, or the private invitation hostname in error output.
+function tunnelDiagnostic(output){
+ const clean=String(output).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g,'');
+ const lines=clean.split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&!/Settings:|Credentials:|Token:|Secret:/i.test(s));
+ const relevant=lines.filter(s=>/\b(ERR|FTL|error|failed|failure|denied|timeout|refused|unable|blocked|status [45]\d\d|rate limit)\b/i.test(s)&&!/origin cert|ICMP proxy/i.test(s));
+ return (relevant.length?relevant:lines.filter(s=>!/Thank you for trying|Your quick Tunnel|Requesting new quick|^[-+| ]+$/.test(s))).slice(-4).join(' · ')
+  .replace(/https?:\/\/[^\s"'<>]+/gi,s=>{try{const u=new URL(s);return u.hostname.endsWith('.trycloudflare.com')?'[invitation address]':u.origin+u.pathname;}catch{return '[address]';}})
+  .replace(/\b[A-Za-z0-9_-]{48,}(?:\.[A-Za-z0-9_-]+)*/g,'[redacted]').slice(0,1400);
+}
+function retryableTunnel(message){
+ return !/\b(401|403|429)\b|rate limit|too many requests|unauthori[sz]ed|access denied|permission denied|unknown flag|flag provided but not defined|invalid configuration|certificate signed by unknown authority/i.test(message);
+}
+async function terminateChild(child){
+ if(!child||child.exitCode!==null||child.signalCode!==null)return;
+ const closed=once(child,'close').catch(()=>{});
+ if(!child.killed)child.kill();
+ await Promise.race([closed,delay(2500)]);
+}
+// The default uses Cloudflare's automatic transport negotiation. If that attempt
+// fails, retry once with HTTP/2, which does not depend on outbound UDP.
+async function establishTunnel(attempt,wait=delay){
+ const failures=[];
+ for(const protocol of ['auto','http2']){
+  try{return await attempt(protocol);}
+  catch(e){failures.push(protocol+': '+e.message);if(!retryableTunnel(e.message)||protocol==='http2')break;await wait(2000);}
+ }
+ throw Error('Unable to start internet hosting. '+failures.join(' | '));
+}
 function makeHost({tunnelExe}={}){
  let current=null,starting=false;
  async function request(url,opts={}){const res=await fetch(url,{...opts,signal:AbortSignal.timeout(5000),redirect:'error'});const data=await res.json();if(!res.ok)throw Error(data.error||'Hosting server request failed');return data;}
- async function stop(){const c=current;current=null;if(!c)return; if(c.child&&!c.child.killed)c.child.kill();if(c.server){c.server.closeAllConnections();await new Promise(resolve=>c.server.close(()=>resolve()));}if(c.temp)await fs.rm(c.temp,{recursive:true,force:true}).catch(()=>{});}
+ async function stop(){const c=current;current=null;if(!c)return; await terminateChild(c.child);if(c.server){c.server.closeAllConnections();await new Promise(resolve=>c.server.close(()=>resolve()));}if(c.temp)await fs.rm(c.temp,{recursive:true,force:true}).catch(()=>{});}
  async function publicTunnel(c,local){
   if(!tunnelExe)throw Error('Internet hosting is available in the bundled Windows edition.');
   const binary=await fs.readFile(tunnelExe);if(createHash('sha256').update(binary).digest('hex')!==TUNNEL_SHA)throw Error('The bundled tunnel failed its integrity check. Re-extract the official ZIP.');
   c.temp=await fs.mkdtemp(path.join(os.tmpdir(),'globetrotters-tunnel-'));const config=path.join(c.temp,'config.yml');await fs.writeFile(config,'{}\n');
   const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^TUNNEL_/i.test(k)));
-  const child=spawn(tunnelExe,['tunnel','--config',config,'--no-autoupdate','--protocol','http2','--metrics','127.0.0.1:0','--url',local],{shell:false,windowsHide:true,cwd:c.temp,env,stdio:['ignore','pipe','pipe']});c.child=child;
-  let output='',origin=null,exited=false,spawnError=null;
-  function read(chunk){output=(output+chunk.toString()).slice(-16000);const m=output.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);if(m)origin=m[0].toLowerCase();}
-  child.stdout.on('data',read);child.stderr.on('data',read);child.on('error',e=>{spawnError=e;});child.on('exit',()=>{exited=true;if(current===c&&c.info)c.info.publicURL=null;});
-  // Do not advertise an address merely because the tunnel process printed it.
-  // Check the real HTTPS endpoint against the nonce of this local server.
-  const deadline=Date.now()+90000;
-  while(Date.now()<deadline){
+  return establishTunnel(async protocol=>{
    if(current!==c)throw Error('Hosting was stopped.');
-   if(spawnError)throw Error('Tunnel could not start: '+spawnError.message);
-   if(exited)throw Error('The internet tunnel stopped before becoming ready. Check your internet connection.');
-   if(origin){try{const health=await request(origin+'/api/health');if(health.instanceId===c.id&&health.protocol===1)return origin;}catch{}}
-   await delay(1000);
-  }
-  throw Error('Could not establish the public HTTPS tunnel. Check outbound connectivity and try again.');
+   const child=spawn(tunnelExe,['tunnel','--config',config,'--no-autoupdate','--protocol',protocol,'--metrics','127.0.0.1:0','--url',local],{shell:false,windowsHide:true,cwd:c.temp,env,stdio:['ignore','pipe','pipe']});c.child=child;
+   let output='',origin=null,closed=false,exitCode=null,exitSignal=null,spawnError=null,lastProbe='';
+   function read(chunk){output=(output+chunk.toString()).slice(-24000);const m=output.match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com\b/i);if(m)origin=m[0].toLowerCase();}
+   child.stdout.on('data',read);child.stderr.on('data',read);
+   child.on('error',e=>{spawnError=e;});child.on('close',(code,signal)=>{closed=true;exitCode=code;exitSignal=signal;if(current===c&&c.child===child&&c.info)c.info.publicURL=null;});
+   let ready=false;
+   try{
+    const deadline=Date.now()+55000;
+    while(Date.now()<deadline){
+     if(current!==c)throw Error('Hosting was stopped.');
+     if(spawnError)throw Error('Tunnel could not start: '+spawnError.message);
+     if(closed)throw Error('Tunnel exited ('+(exitSignal||(exitCode??'unknown'))+'). '+(tunnelDiagnostic(output)||'No diagnostic output from the tunnel.'));
+     if(origin){try{const health=await request(origin+'/api/health');if(health.instanceId===c.id&&health.protocol===1){ready=true;return origin;}lastProbe='Public endpoint has not reached this game server yet.';}catch(e){lastProbe=String(e.cause?.code||e.message).slice(0,200);}}
+     await delay(700);
+    }
+    throw Error('Tunnel readiness timed out. '+[tunnelDiagnostic(output),lastProbe].filter(Boolean).join(' · '));
+   }finally{if(!ready)await terminateChild(child);}
+  });
  }
  async function start(options){
   if(starting||current)throw Error('A game is already being hosted. Stop it before starting another.');
@@ -47,4 +81,4 @@ function makeHost({tunnelExe}={}){
  }
  return {start,stop,status:()=>current?.info||null};
 }
-module.exports={makeHost,TUNNEL_SHA};
+module.exports={makeHost,TUNNEL_SHA,tunnelDiagnostic,establishTunnel,retryableTunnel};

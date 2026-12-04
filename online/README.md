@@ -1,4 +1,4 @@
-# Online multiplayer (0.19.2)
+# Online multiplayer (0.19.3)
 
 The browser and bundled Windows editions connect to the same server. The single-player game remains available without a server. A room supports 2–6 human travellers. The server uses the existing game engine and owns the random draws, rules, turns and private tickets. Public rooms are listed; private rooms are joinable by an eight-character code. Quick matchmaking fills a public room of the selected size and starts automatically. Room hosts can start non-matchmaking rooms with at least two travellers.
 
@@ -10,7 +10,7 @@ The browser and bundled Windows editions connect to the same server. The single-
 4. Friends open the link, enter a traveller name, and select Join by code. The room code and server are already filled. Desktop players can paste the entire invitation into the game server address field.
 5. Click Start game when everyone has joined. Keep the host game running. Stop hosting or quit to end the room.
 
-The Windows application includes a private loopback server and Cloudflare's cloudflared 2026.11.2 (Apache-2.0), downloaded from the official release and SHA-256 verified during packaging. It creates an outbound Quick Tunnel; no incoming router ports, domain or Cloudflare account are required. Quick Tunnels are intended for temporary testing, have no uptime guarantee, and get a new address on restart. Internet connectivity and access to Cloudflare are required. Only the game service is exposed, not your PC's other services. The room code is the invitation secret; share it only with intended players. Host local test is available for testing on the same computer without internet. The browser cannot start a native tunnel, but can join or use a separately hosted server.
+The Windows application includes a private loopback server and Cloudflare's cloudflared 2026.11.2 (Apache-2.0), downloaded from the official release and SHA-256 verified during packaging. It creates an outbound Quick Tunnel; no incoming router ports, domain or Cloudflare account are required. Hosting automatically negotiates the tunnel transport, retries once using HTTP/2 on eligible startup failures, and reports the tunnel's actual error. The release tests exercise internet hosting from the extracted Windows executable itself. Quick Tunnels are intended for temporary testing, have no uptime guarantee, and get a new address on restart. Internet connectivity and access to Cloudflare are required. Only the game service is exposed, not your PC's other services. The room code is the invitation secret; share it only with intended players. Host local test is available for testing on the same computer without internet. The browser cannot start a native tunnel, but can join or use a separately hosted server.
 
 ## Run the server
 

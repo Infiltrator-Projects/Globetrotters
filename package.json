@@ -1,6 +1,6 @@
 {
   "name": "globetrotters",
-  "version": "0.19.2",
+  "version": "0.19.3",
   "description": "Globetrotters desktop board game playtest",
   "private": true,
   "main": "desktop/main.cjs",

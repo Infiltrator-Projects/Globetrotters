@@ -164,6 +164,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows executable smoke test failed' }
           node desktop/host-smoke.cjs "$extracted/Globetrotters.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows hosting smoke test failed' }
+          node desktop/host-smoke.cjs "$extracted/Globetrotters.exe" --internet
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows live internet hosting test failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
