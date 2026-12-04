@@ -33,6 +33,25 @@ jobs:
           npx playwright install --with-deps chromium
           node playtest/browser_test.js
           npm run test:online-browser
+      - name: Package and verify self-hosted server
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          folder=server-dist/Globetrotters-Server
+          mkdir -p "$folder/playtest" "$folder/online"
+          cp playtest/{Globetrotters.html,engine.js,data.js} "$folder/playtest/"
+          cp online/{server.cjs,server.test.cjs,README.md,Dockerfile} "$folder/online/"
+          cp online/README.md "$folder/START-HERE.md"
+          printf '{"name":"globetrotters-server","private":true,"scripts":{"start":"node online/server.cjs","test":"node online/server.test.cjs"}}\n' > "$folder/package.json"
+          (cd "$folder" && npm test)
+          (cd server-dist && zip -q -r "Globetrotters-$version-Server.zip" Globetrotters-Server)
+          unzip -t "server-dist/Globetrotters-$version-Server.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-package
+          path: server-dist/Globetrotters-*-Server.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: browser-game
@@ -146,7 +165,11 @@ jobs:
         with:
           name: windows-portable
           path: dist
-      - name: Publish tested browser and bundled Windows packages
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-package
+          path: dist
+      - name: Publish tested browser, Windows and server packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -154,14 +177,16 @@ jobs:
           version=$(node -p "require('./package.json').version")
           tag="v$version"
           zip="Globetrotters-$version-Windows-x64.zip"
+          server_zip="Globetrotters-$version-Server.zip"
+          test -s "dist/$server_zip"
           test -s "dist/$zip"
           test -s dist/Globetrotters.html
-          (cd dist && sha256sum Globetrotters.html "$zip" > SHA256SUMS.txt)
+          (cd dist && sha256sum Globetrotters.html "$zip" "$server_zip" > SHA256SUMS.txt)
           if gh release view "$tag" >/dev/null 2>&1; then
             mkdir -p /tmp/existing
-            gh release download "$tag" --dir /tmp/existing --pattern Globetrotters.html --pattern "$zip" --pattern SHA256SUMS.txt
-            for f in Globetrotters.html "$zip" SHA256SUMS.txt; do cmp "dist/$f" "/tmp/existing/$f"; done
+            gh release download "$tag" --dir /tmp/existing --pattern Globetrotters.html --pattern "$zip" --pattern "$server_zip" --pattern SHA256SUMS.txt
+            for f in Globetrotters.html "$zip" "$server_zip" SHA256SUMS.txt; do cmp "dist/$f" "/tmp/existing/$f"; done
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser edition also included. Online multiplayer requires a reachable Globetrotters server (see README). Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" dist/Globetrotters.html dist/SHA256SUMS.txt
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser edition also included. Online multiplayer requires a reachable Globetrotters server (see README). Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" "dist/$server_zip" dist/Globetrotters.html dist/SHA256SUMS.txt
           fi
-          gh release view "$tag" --json isDraft,isPrerelease,assets | jq -e --arg zip "$zip" '.isDraft == false and .isPrerelease == false and (.assets | map(.name) | index($zip) != null)'
+          gh release view "$tag" --json isDraft,isPrerelease,assets | jq -e --arg zip "$zip" --arg server "$server_zip" '.isDraft == false and .isPrerelease == false and (.assets | map(.name) | index($zip) != null) and (.assets | map(.name) | index($server) != null)'

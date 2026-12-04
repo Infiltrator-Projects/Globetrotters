@@ -1,8 +1,10 @@
-# Online multiplayer (0.18.0)
+# Online multiplayer (0.18.1)
 
 The browser and bundled Windows editions connect to the same server. The single-player game remains available without a server. A room supports 2–6 human travellers. The server uses the existing game engine and owns the random draws, rules, turns and private tickets. Public rooms are listed; private rooms are joinable by an eight-character code. Quick matchmaking fills a public room of the selected size and starts automatically. Room hosts can start non-matchmaking rooms with at least two travellers.
 
 ## Run the server
+
+For release downloads, extract the server ZIP, install Node.js 22 or newer on the host, then run `npm start` inside the extracted Globetrotters-Server folder. The game and server source needed at runtime are included. Players do not need Node.js. The source checkout procedure below is for development.
 
 On a machine with Node.js 22 or newer, clone this repository and run:
 

@@ -21,6 +21,7 @@ jobs:
           set -euo pipefail
           npm test
           npm run test:game
+          npm run test:online
           node --check playtest/visual.js
           node --check playtest/effects.js
           node --check playtest/premium.js
@@ -50,6 +51,7 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8765/ -o /tmp/served.html
           cmp _site/index.html /tmp/served.html
           node playtest/browser_test.js http://127.0.0.1:8765/
+          npm run test:online-browser
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
