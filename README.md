@@ -44,3 +44,7 @@ Validation: 13 rule tests, 76 simulated games and browser_test_170.py / browser_
 ## Approved Windows desktop packaging
 
 The 0.17.0 browser game is frozen byte-for-byte (SHA-256 `093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661`). The Windows build workflow now packages the entire Electron runtime into an extract-and-run ZIP. Extract all files and double-click `Globetrotters.exe`; no separately installed browser or Node.js is needed. The package is unsigned. The release is gated on browser and actual Windows executable launch, checkpoint persistence and restart tests. The build has not been run locally because the runtime cannot be downloaded in this environment.
+
+## Online multiplayer
+
+Version 0.18.0 introduces an authoritative multiplayer server with public rooms, private codes and quick matchmaking. See [server setup](online/README.md). A running server is required; GitHub Pages alone does not provide matchmaking.

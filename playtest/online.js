@@ -1,0 +1,67 @@
+'use strict';
+// Online play is a server-authoritative view of the unchanged local engine.
+// Local single-player saves and offline animations are never overwritten by it.
+let onlineSession=null,onlineTimer=null,onlineEpoch=0,onlineSending=false;
+const onlineStorage='gt-online-seat-v1';
+const onlineCSS=el('style');
+onlineCSS.textContent='#onlineLobby[hidden]{display:none!important}#onlineLobby{position:fixed;inset:0;z-index:1900;background:#07131fea;display:grid;place-items:center;padding:20px;overflow:auto}#onlineLobby .online-card{width:min(650px,100%);max-height:90vh;overflow:auto;background:linear-gradient(150deg,#254664,#101e30);border:1px solid #bc9c62;border-radius:14px;color:#f5f8ff;padding:24px;box-shadow:0 18px 80px #0009}#onlineLobby h2{font-size:26px;color:#ffdc83;margin:0 0 12px}#onlineLobby label{display:grid;gap:5px;margin:9px 0}#onlineLobby input,#onlineLobby select{width:100%;background:#0a1828;color:#fff;border:1px solid #70899e;border-radius:7px;padding:9px;box-sizing:border-box}#onlineLobby button{margin:4px;min-height:40px}#onlineLobby .online-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#onlineLobby .online-list{display:grid;gap:7px;margin:12px 0}#onlineLobby .online-room{display:flex;align-items:center;justify-content:space-between;background:#14283c;border:1px solid #536b80;padding:8px;border-radius:7px}#onlineLobby .online-status{min-height:22px;color:#ffdc83}#onlineGameStatus{padding:8px;margin:5px 0;border:1px solid #8dabbe;border-radius:6px;background:#152e45;color:#fff;font-size:13px}';
+document.head.append(onlineCSS);
+const onlineLobby=el('section');onlineLobby.id='onlineLobby';onlineLobby.hidden=true;onlineLobby.setAttribute('role','dialog');onlineLobby.setAttribute('aria-modal','true');onlineLobby.setAttribute('aria-label','Online multiplayer');
+const onlineCard=el('div',undefined,'online-card');onlineLobby.append(onlineCard);document.body.append(onlineLobby);
+function savedSeat(){try{return JSON.parse(localStorage.getItem(onlineStorage)||'null');}catch{return null;}}
+function rememberSeat(s){try{if(s)localStorage.setItem(onlineStorage,JSON.stringify({url:s.url,code:s.code,token:s.token}));else localStorage.removeItem(onlineStorage);}catch{}}
+function serverURL(raw){const u=new URL(raw.trim());if(!['http:','https:'].includes(u.protocol)||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('Enter the server origin, e.g. https://games.example.org');if(location.protocol==='https:'&&u.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(u.hostname))throw Error('The online website requires an HTTPS game server.');return u.origin;}
+async function onlineRequest(url,route,body,seat){const headers={};if(body!==undefined)headers['Content-Type']='application/json';if(seat){headers.Authorization='Bearer '+seat.token;headers['X-Room-Code']=seat.code;}
+ const res=await fetch(url+'/api/'+route,{method:body===undefined?'GET':'POST',headers,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(10000),credentials:'omit'});
+ let data;try{data=await res.json();}catch{throw Error('The server did not return a game response.');}if(!res.ok)throw Error(data.error||'Server request failed.');return data;}
+function onlineField(label,id,type='text',value=''){const l=el('label',label),i=el('input');i.id=id;i.type=type;i.value=value;l.append(i);onlineCard.append(l);return i;}
+function onlineButton(id,label,fn,primary=false){const b=el('button',label,primary?'primary':'');b.type='button';b.id=id;b.onclick=fn;return b;}
+function onlineStatus(text){const n=$('onlineStatus');if(n)n.textContent=text;}
+function closeOnlinePanel(){onlineLobby.hidden=true;titleScreen.inert=false;}
+function stopOnline(){clearTimeout(onlineTimer);onlineTimer=null;onlineEpoch++;onlineSession=null;onlineSending=false;closeOnlinePanel();setupAction.textContent='Save and return to main menu';}
+function onlineHome(){stopOnline();onlineLobby.hidden=false;titleScreen.inert=true;onlineCard.replaceChildren(el('h2','Online multiplayer'),el('p','Join other travellers on a Globetrotters multiplayer server. Internet servers should use HTTPS.'));
+ const prior=savedSeat(),initial=prior?.url||(location.protocol==='file:'?'http://127.0.0.1:8787':location.pathname==='/'?location.origin:'');
+ const server=onlineField('Game server address','onlineServer','url',initial),name=onlineField('Traveller name','onlineName','text','Traveller');name.maxLength=28;
+ const count=el('select');count.id='onlineCapacity';for(let i=2;i<=6;i++){const o=el('option',i+' travellers');o.value=i;count.append(o);}const cap=el('label','Room size');cap.append(count);onlineCard.append(cap);
+ const code=onlineField('Room code','onlineCode');code.maxLength=8;code.placeholder='Eight-character code';
+ const status=el('p','','online-status');status.id='onlineStatus';status.setAttribute('role','status');const rows=el('div',undefined,'online-list');rows.id='onlineRooms';
+ const run=async(route,body)=>{if(onlineSending)return;onlineSending=true;try{const url=serverURL(server.value);onlineStatus('Connecting…');const data=await onlineRequest(url,route,body);if(onlineLobby.hidden)return;connectOnline({url,code:data.room.code,token:data.token},data);}catch(e){onlineStatus(e.message);}finally{onlineSending=false;}};
+ const choices=el('div',undefined,'online-row');choices.append(onlineButton('onlinePublic','Create public room',()=>run('create',{name:name.value,capacity:Number(count.value),public:true}),true),onlineButton('onlinePrivate','Create private room',()=>run('create',{name:name.value,capacity:Number(count.value),public:false})),onlineButton('onlineJoin','Join by code',()=>run('join',{name:name.value,code:code.value})),onlineButton('onlineMatch','Quick matchmaking',()=>run('match',{name:name.value,capacity:Number(count.value)})));
+ choices.append(onlineButton('onlineBrowse','Browse public rooms',async()=>{if(onlineSending)return;try{const data=await onlineRequest(serverURL(server.value),'rooms');rows.replaceChildren();if(!data.rooms.length)rows.append(el('p','No public rooms are waiting. Create one!'));for(const r of data.rooms){const row=el('div',undefined,'online-room');row.append(el('span',r.host+' · '+r.count+'/'+r.capacity+' travellers'),onlineButton('room-'+r.code,'Join',()=>run('join',{name:name.value,code:r.code})));rows.append(row);}onlineStatus('Public room list refreshed.');}catch(e){onlineStatus(e.message);}}));
+ if(prior)choices.append(onlineButton('onlineReconnect','Reconnect to last room',async()=>{if(onlineSending)return;onlineSending=true;try{const data=await onlineRequest(prior.url,'state',undefined,prior);if(!onlineLobby.hidden)connectOnline(prior,data);}catch(e){onlineStatus(e.message);}finally{onlineSending=false;}}));
+ choices.append(onlineButton('onlineBack','Main menu',()=>{if(!onlineSending)closeOnlinePanel();}));onlineCard.append(choices,status,rows);server.focus();
+}
+function connectOnline(seat,data){clearTimeout(onlineTimer);onlineEpoch++;onlineSession={...seat,view:null};rememberSeat(seat);applyOnline(data);queueOnline();}
+function lobbyView(data){const r=data.room;onlineLobby.hidden=false;titleScreen.inert=true;onlineCard.replaceChildren(el('h2',r.public?'Public room':'Private room'),el('p','Room code: '+r.code),el('p',r.matchmaking?'The match starts automatically when all seats are filled.':'Share the code with friends. The host can begin with two or more travellers.'));
+ const list=el('div',undefined,'online-list');for(const m of r.members){const row=el('div',undefined,'online-room');row.append(el('span',m.name+(m.host?' · Host':'')+(m.seat===data.seat?' · You':'')),el('span',m.connected?'Connected':'Reconnecting'));list.append(row);}
+ const controls=el('div',undefined,'online-row'),copyCode=onlineButton('onlineCopy','Copy room code',async()=>{try{await navigator.clipboard.writeText(r.code);onlineStatus('Room code copied.');}catch{onlineStatus('Room code: '+r.code);}});controls.append(copyCode);
+ if(data.seat===0&&!r.matchmaking){const start=onlineButton('onlineStart','Start game',()=>onlineCommand('start',{}),true);start.disabled=r.members.length<2;controls.append(start);}
+ controls.append(onlineButton('onlineLeave','Leave lobby',async()=>{if(onlineSending)return;try{await onlineRequest(onlineSession.url,'leave',{},onlineSession);rememberSeat(null);onlineHome();}catch(e){onlineStatus(e.message);}}));const status=el('p',r.members.length+'/'+r.capacity+' travellers','online-status');status.id='onlineStatus';onlineCard.append(list,controls,status);
+}
+function applyOnline(data){
+ if(!onlineSession||data.protocol!==1||data.room.code!==onlineSession.code)throw Error('Incompatible multiplayer session.');
+ const before=onlineSession.view;onlineSession.view=data;
+ const changed=!before||before.room.revision!==data.room.revision,rosterChanged=!before||JSON.stringify(before.room.members)!==JSON.stringify(data.room.members);
+ if(!data.room.started){if(changed||rosterChanged)lobbyView(data);return;}
+ if(!data.state||data.state.boardRevision!==Board.boardRevision)throw Error('The multiplayer server uses a different board revision.');
+ if(!before?.room.started){closeOnlinePanel();g=new Game(null);g.s=data.state;g.actions=()=>onlineSession?.view?.actions||[];g.act=()=>{throw Error('Online actions must be resolved by the server.');};setupAction.textContent='Return to main menu · online game continues';showGame();}
+ else if(changed){g.s=data.state;g.events=data.events||[];render();const last=data.state.log.at(-1);if(last)eventText('Online journey',last,data.actor);}
+ else if(rosterChanged)render();
+ const hud=$('onlineGameStatus');if(hud)hud.dataset.connection='connected';
+}
+function queueOnline(){clearTimeout(onlineTimer);if(!onlineSession)return;const epoch=onlineEpoch;onlineTimer=setTimeout(async()=>{if(epoch!==onlineEpoch||!onlineSession)return;try{if(!onlineSending){const data=await onlineRequest(onlineSession.url,'state',undefined,onlineSession);if(epoch===onlineEpoch)applyOnline(data);}}catch(e){if(epoch===onlineEpoch){onlineStatus('Connection interrupted · retrying: '+e.message);const hud=$('onlineGameStatus');if(hud){hud.textContent='Online connection interrupted · reconnecting…';hud.dataset.connection='lost';}for(const b of $('actions').querySelectorAll('button'))b.disabled=true;}}finally{if(epoch===onlineEpoch)queueOnline();}},1200);}
+async function onlineCommand(route,body){if(!onlineSession||onlineSending)return;const epoch=onlineEpoch;onlineSending=true;try{if(route==='action')for(const b of $('actions').querySelectorAll('button'))b.disabled=true;const data=await onlineRequest(onlineSession.url,route,body,onlineSession);if(epoch===onlineEpoch)applyOnline(data);}catch(e){if(epoch===onlineEpoch){onlineStatus(e.message);$('error').textContent=e.message;try{const data=await onlineRequest(onlineSession.url,'state',undefined,onlineSession);if(epoch===onlineEpoch)applyOnline(data);}catch{}}}finally{if(epoch===onlineEpoch){onlineSending=false;if(onlineSession.view?.room.started)render();}}}
+const offlinePlay=playAction;playAction=async function(a){if(!onlineSession)return offlinePlay(a);const v=onlineSession.view;if(paused||busy||!binder.hidden||v.actor!==v.seat||onlineSending)return;if(!v.actions.some(x=>x.id===a.id&&JSON.stringify(x.arg)===JSON.stringify(a.arg)))return;return onlineCommand('action',{id:a.id,arg:a.arg,revision:v.room.revision});};
+const offlineCheckpoint=checkpoint;checkpoint=function(){if(!onlineSession)offlineCheckpoint();};
+const offlineTitle=showTitle;showTitle=function(){if(onlineSession)stopOnline();offlineTitle();$('load').disabled=false;};
+const offlinePauseControls=updatePauseControls;updatePauseControls=function(){offlinePauseControls();if(onlineSession){saveAction.disabled=true;$('save').disabled=true;$('load').disabled=true;}};
+const offlineRender=render;render=function(){offlineRender();if(!onlineSession?.view?.state||!g)return;const v=onlineSession.view,p=g.s.players[v.seat];$('save').disabled=true;$('load').disabled=true;saveAction.disabled=true;saveStatus.hidden=true;
+ let hud=$('onlineGameStatus');if(!hud){hud=el('div',undefined);hud.id='onlineGameStatus';$('actionPanel').prepend(hud);}hud.hidden=false;hud.textContent='ONLINE · '+v.room.code+' · '+p.name+' · '+(v.actor===v.seat?'Your turn':'Waiting for '+g.s.players[v.actor].name)+(v.room.members.some(m=>!m.connected)?' · Traveller reconnecting':'');
+ if(g.s.phase!=='won'&&v.actor!==v.seat){$('turninfo').textContent=g.s.players[v.actor].name+' — online turn';$('actions').replaceChildren(el('p','Waiting for the other traveller to act.'));}
+ if(onlineSending)for(const b of $('actions').querySelectorAll('button'))b.disabled=true;
+ $('private').replaceChildren(el('div',p.name+' · your travel wallet','private-heading'),cashDisplay(p),el('p',p.wild+' unplaced Special Memories'),el('p',p.keys.length?'Keys: '+p.keys.join(', '):'No Keys yet'));
+ if(p.tickets.length){const d=el('details');d.open=true;d.append(el('summary',p.tickets.length+' private tickets'));for(const t of p.tickets)d.append(ticketDisplay(t));$('private').append(d);}renderMemories(p);navButtons.get('inventory').textContent='Inventory · '+p.tickets.length+' tickets';
+};
+const hideOnlineHud=showTitle;showTitle=function(){hideOnlineHud();$('onlineGameStatus')?.remove();};
+const onlineEntry=launchButton('onlineMultiplayer','◎','Online multiplayer','Public rooms, private codes and matchmaking',onlineHome);
+$('titleOptions').before(onlineEntry);

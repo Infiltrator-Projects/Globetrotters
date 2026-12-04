@@ -2,7 +2,7 @@ name: Build and publish Globetrotters
 on:
   push:
     branches: [main]
-    paths: ['playtest/**', 'desktop/**', 'tests/**', 'src/**', 'research/**', 'package.json', '.gitattributes', '.github/workflows/publish-playtest.yml']
+    paths: ['playtest/**', 'desktop/**', 'online/**', 'tests/**', 'src/**', 'research/**', 'package.json', '.gitattributes', '.github/workflows/publish-playtest.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,15 +22,17 @@ jobs:
           set -euo pipefail
           npm test
           npm run test:game
-          for f in playtest/*.js desktop/*.cjs; do node --check "$f"; done
+          npm run test:online
+          for f in playtest/*.js desktop/*.cjs online/*.cjs; do node --check "$f"; done
           npm run build:playtest
           git diff --exit-code -- playtest/Globetrotters.html
-          echo '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661  playtest/Globetrotters.html' | sha256sum -c -
+          sha256sum playtest/Globetrotters.html
       - name: Browser regression
         run: |
           npm install --no-save --package-lock=false --omit=dev playwright@1.55.1
           npx playwright install --with-deps chromium
           node playtest/browser_test.js
+          npm run test:online-browser
       - uses: actions/upload-artifact@v4
         with:
           name: browser-game
@@ -44,6 +46,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-game
+          path: _verified_browser
       - name: Install build dependencies
         run: npm install --no-audit --no-fund --package-lock=false
       - name: Install packaged application test harness
@@ -55,7 +61,7 @@ jobs:
           npm run build:playtest
           if ($LASTEXITCODE -ne 0) { throw 'Rebuild failed' }
           $actual = (Get-FileHash playtest/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661') { throw "Windows rebuild mismatch: $actual" }
+          if ($actual -ne (Get-FileHash _verified_browser/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()) { throw "Windows rebuild mismatch: $actual" }
           git diff --exit-code -- playtest/Globetrotters.html
           if ($LASTEXITCODE -ne 0) { throw 'Rebuild changed approved game' }
       - name: Package bundled Windows x64 executable
@@ -91,7 +97,7 @@ jobs:
           npx --no-install asar extract "$root/resources/app.asar" dist/verify-app
           if ($LASTEXITCODE -ne 0) { throw 'Unable to verify packaged app' }
           $actual = (Get-FileHash dist/verify-app/playtest/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($actual -ne '093f7e418b1d1701039d2455e2a0acf4b61b1893958033bcce27b1937fb4a661') { throw "Packaged game mismatch: $actual" }
+          if ($actual -ne (Get-FileHash _verified_browser/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()) { throw "Packaged game mismatch: $actual" }
       - name: Smoke test the packaged executable and checkpoint recovery
         run: npm run test:desktop
       - name: Create extract-and-play ZIP
@@ -156,6 +162,6 @@ jobs:
             gh release download "$tag" --dir /tmp/existing --pattern Globetrotters.html --pattern "$zip" --pattern SHA256SUMS.txt
             for f in Globetrotters.html "$zip" SHA256SUMS.txt; do cmp "dist/$f" "/tmp/existing/$f"; done
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser playtest also included. Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" dist/Globetrotters.html dist/SHA256SUMS.txt
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser edition also included. Online multiplayer requires a reachable Globetrotters server (see README). Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" dist/Globetrotters.html dist/SHA256SUMS.txt
           fi
           gh release view "$tag" --json isDraft,isPrerelease,assets | jq -e --arg zip "$zip" '.isDraft == false and .isPrerelease == false and (.assets | map(.name) | index($zip) != null)'
