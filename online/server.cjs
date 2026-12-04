@@ -22,7 +22,7 @@ function view(room,member){
  }
  return out;
 }
-function createServer(){
+function createServer({hostKey=null,instanceId=null}={}){
  const rooms=new Map(),rates=new Map();
  function cleanup(){const now=Date.now();for(const [k,r] of rooms)if(now-r.touched>ROOM_TTL)rooms.delete(k);for(const [k,v] of rates)if(now-v.since>=60000)rates.delete(k);}
  function throttle(req){const k=req.socket.remoteAddress||'unknown',now=Date.now();let v=rates.get(k);if(!v||now-v.since>=60000){v={since:now,count:0};rates.set(k,v);}if(++v.count>600)fail(429,'Too many requests. Retry shortly.');}
@@ -30,7 +30,7 @@ function createServer(){
  function find(k){if(typeof k!=='string')fail(400,'Enter a room code.');const r=rooms.get(k.trim().toUpperCase());if(!r)fail(404,'Room not found or expired.');return r;}
  function auth(req){const r=find(req.headers['x-room-code']),token=req.headers.authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];const m=r.members.find(x=>x.token===token);if(!m)fail(401,'Invalid seat credential.');m.seen=r.touched=Date.now();return [r,m];}
  function add(r,n){if(r.game||r.members.length>=r.capacity)fail(409,'This room is full or already playing.');if(r.members.some(m=>m.name.toLowerCase()===n.toLowerCase()))fail(409,'That traveller name is already in use.');const m={name:n,token:crypto.randomBytes(32).toString('hex'),seen:Date.now()};r.members.push(m);r.touched=Date.now();r.revision++;return m;}
- function create(n,capacity,isPublic,matchmaking){if(rooms.size>=MAX_ROOMS)fail(503,'Server is at room capacity.');const r={code:code(),capacity,public:isPublic,matchmaking,members:[],game:null,revision:0,touched:Date.now(),events:[]};rooms.set(r.code,r);const m=add(r,n);return [r,m];}
+ function create(n,capacity,isPublic,matchmaking){if(rooms.size>=(hostKey?1:MAX_ROOMS))fail(503,'Server is at room capacity.');const r={code:code(),capacity,public:isPublic,matchmaking,members:[],game:null,revision:0,touched:Date.now(),events:[]};rooms.set(r.code,r);const m=add(r,n);return [r,m];}
  function start(r){if(r.game||r.members.length<2)fail(409,'At least two travellers are required.');r.game=new Game(r.members.map((m,i)=>({name:m.name,avatar:i,ai:false})),random);r.game.s.players.forEach((p,i)=>p.color=palette[i]);r.revision++;r.events=[];}
  function joined(r,m){return {...view(r,m),token:m.token};}
  async function body(req){if(!/^application\/json(?:;|$)/i.test(req.headers['content-type']||''))fail(415,'JSON request required.');let size=0,parts=[];for await(const chunk of req){size+=chunk.length;if(size>MAX_BODY)fail(413,'Request too large.');parts.push(chunk);}try{const b=JSON.parse(Buffer.concat(parts).toString('utf8'));if(!b||typeof b!=='object'||Array.isArray(b))throw Error();return b;}catch{fail(400,'Invalid JSON.');}}
@@ -41,11 +41,13 @@ function createServer(){
    if(req.method==='OPTIONS'){res.writeHead(204);return res.end();}
    if(req.method==='GET'&&(p==='/'||p==='/Globetrotters.html')){const html=await fs.readFile(path.join(__dirname,'../playtest/Globetrotters.html'));res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html);}
    throttle(req);
-   if(req.method==='GET'&&p==='/api/health')return send(200,{protocol:VERSION,boardRevision:Board.boardRevision});
+   if(req.method==='GET'&&p==='/api/health')return send(200,{protocol:VERSION,boardRevision:Board.boardRevision,instanceId});
    if(req.method==='GET'&&p==='/api/rooms')return send(200,{rooms:[...rooms.values()].filter(r=>r.public&&!r.game&&r.members.length<r.capacity).map(r=>({code:r.code,host:r.members[0].name,count:r.members.length,capacity:r.capacity,matchmaking:r.matchmaking}))});
    if(req.method==='GET'&&p==='/api/state'){const [r,m]=auth(req);return send(200,view(r,m));}
    if(req.method!=='POST')fail(404,'Unknown endpoint.');
    const b=await body(req);
+   // An embedded friend-hosted server accepts room creation only from its desktop controller.
+   if(hostKey&&['/api/create','/api/match'].includes(p)&&req.headers['x-host-key']!==hostKey)fail(403,'This is a private playtest host. Join using the invitation code.');
    if(p==='/api/create'){const [r,m]=create(nameOf(b.name),capacityOf(b.capacity),b.public===true,false);return send(201,joined(r,m));}
    if(p==='/api/join'){const r=find(b.code),m=add(r,nameOf(b.name));if(r.matchmaking&&r.members.length===r.capacity)start(r);return send(200,joined(r,m));}
    if(p==='/api/match'){const n=nameOf(b.name),cap=capacityOf(b.capacity);let r=[...rooms.values()].find(x=>x.public&&x.matchmaking&&!x.game&&x.capacity===cap&&x.members.length<cap&&!x.members.some(m=>m.name.toLowerCase()===n.toLowerCase())),m;if(r)m=add(r,n);else [r,m]=create(n,cap,true,true);if(r.members.length===r.capacity)start(r);return send(200,joined(r,m));}

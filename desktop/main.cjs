@@ -1,7 +1,9 @@
 'use strict';
-const {app,BrowserWindow,Menu,dialog,ipcMain,screen}=require('electron');
+const {app,BrowserWindow,Menu,dialog,ipcMain,screen,clipboard}=require('electron');
 const path=require('node:path');
 const fs=require('node:fs/promises');
+const {makeHost}=require('./host-controller.cjs');
+const host=makeHost({tunnelExe:process.platform==='win32'?(app.isPackaged?path.join(process.resourcesPath,'hosting','cloudflared.exe'):path.join(__dirname,'hosting','cloudflared.exe')):null});
 const MAX_SAVE=8*1024*1024;
 let saveChain=Promise.resolve();
 // Isolate automated packaged-app tests from existing user saves.
@@ -23,6 +25,10 @@ function createWindow(){
  gameWindow.on('closed',()=>{gameWindow=null;});
 }
 function trusted(event){return gameWindow&&!gameWindow.isDestroyed()&&event.sender===gameWindow.webContents&&event.senderFrame===gameWindow.webContents.mainFrame;}
+ipcMain.handle('globetrotters:host-start',async(event,options)=>{if(!trusted(event))throw Error('Untrusted host request');return host.start(options);});
+ipcMain.handle('globetrotters:host-status',event=>trusted(event)?host.status():null);
+ipcMain.handle('globetrotters:host-stop',async event=>{if(!trusted(event))return false;await host.stop();return true;});
+ipcMain.handle('globetrotters:copy-invite',(event,text)=>{if(!trusted(event)||typeof text!=='string'||text.length>2048)return false;clipboard.writeText(text);return true;});
 ipcMain.handle('globetrotters:resize',(event,size)=>{if(!trusted(event))return false;const modes={'1280x800':[1280,800],'1600x1000':[1600,1000],'1920x1080':[1920,1080]};if(!Object.hasOwn(modes,size))return false;const [w,h]=modes[size],area=screen.getDisplayMatching(gameWindow.getBounds()).workAreaSize;gameWindow.setFullScreen(false);gameWindow.unmaximize();gameWindow.setSize(Math.min(w,area.width),Math.min(h,area.height));gameWindow.center();return true;});
 ipcMain.handle('globetrotters:quit',async event=>{if(trusted(event)){await saveChain.catch(()=>{});app.quit();}});
 ipcMain.handle('globetrotters:checkpoint-save',(event,text)=>{if(!trusted(event))return false;const pending=saveChain.catch(()=>{}).then(()=>atomicSave(checkpointPath(),text));saveChain=pending;return pending.then(()=>true);});
@@ -31,5 +37,5 @@ ipcMain.handle('globetrotters:export-save',async(event,text)=>{if(!trusted(event
 ipcMain.handle('globetrotters:import-save',async event=>{if(!trusted(event))return null;const result=await dialog.showOpenDialog(gameWindow,{title:'Load your journey',properties:['openFile'],filters:[{name:'Globetrotters save',extensions:['json']}]});if(result.canceled||!result.filePaths.length)return null;return readSave(result.filePaths[0]);});
 app.whenReady().then(()=>{Menu.setApplicationMenu(null);createWindow();app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)createWindow();});});
 let exiting=false;
-app.on('before-quit',event=>{if(exiting)return;event.preventDefault();exiting=true;saveChain.catch(()=>{}).finally(()=>app.quit());});
+app.on('before-quit',event=>{if(exiting)return;event.preventDefault();exiting=true;Promise.allSettled([saveChain,host.stop()]).finally(()=>app.quit());});
 app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit();});

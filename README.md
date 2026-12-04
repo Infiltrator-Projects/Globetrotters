@@ -48,3 +48,7 @@ The 0.17.0 browser game is frozen byte-for-byte (SHA-256 `093f7e418b1d1701039d24
 ## Online multiplayer
 
 Version 0.18.1 includes an authoritative multiplayer server with public rooms, private codes and quick matchmaking. See [server setup](online/README.md). A running server is required; GitHub Pages alone does not provide matchmaking.
+
+### Host friends (0.19.0)
+
+Use the Windows application's **Online multiplayer → Host internet game**, then send the generated invitation link. See [hosting instructions](online/README.md#host-friends-from-windows).

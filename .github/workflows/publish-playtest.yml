@@ -23,6 +23,7 @@ jobs:
           npm test
           npm run test:game
           npm run test:online
+          npm run test:host
           for f in playtest/*.js desktop/*.cjs online/*.cjs; do node --check "$f"; done
           npm run build:playtest
           git diff --exit-code -- playtest/Globetrotters.html
@@ -119,6 +120,16 @@ jobs:
           if ($actual -ne (Get-FileHash _verified_browser/Globetrotters.html -Algorithm SHA256).Hash.ToLowerInvariant()) { throw "Packaged game mismatch: $actual" }
       - name: Smoke test the packaged executable and checkpoint recovery
         run: npm run test:desktop
+      - name: Verify embedded private hosting and bundled tunnel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'dist/win-unpacked/resources/hosting/cloudflared.exe'
+          if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne '555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113') { throw 'Bundled tunnel checksum mismatch' }
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { throw 'Bundled tunnel executable failed' }
+          npm run test:desktop-host
+          if ($LASTEXITCODE -ne 0) { throw 'Embedded hosting smoke test failed' }
       - name: Create extract-and-play ZIP
         shell: pwsh
         run: |
@@ -145,6 +156,8 @@ jobs:
           }
           node desktop/smoke.cjs "$extracted/Globetrotters.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows executable smoke test failed' }
+          node desktop/host-smoke.cjs "$extracted/Globetrotters.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted Windows hosting smoke test failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-portable
@@ -187,6 +200,6 @@ jobs:
             gh release download "$tag" --dir /tmp/existing --pattern Globetrotters.html --pattern "$zip" --pattern "$server_zip" --pattern SHA256SUMS.txt
             for f in Globetrotters.html "$zip" "$server_zip" SHA256SUMS.txt; do cmp "dist/$f" "/tmp/existing/$f"; done
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser edition also included. Online multiplayer requires a reachable Globetrotters server (see README). Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" "dist/$server_zip" dist/Globetrotters.html dist/SHA256SUMS.txt
+            gh release create "$tag" --target "$GITHUB_SHA" --latest --title "Globetrotters $version" --notes "Windows x64: extract the ZIP and launch Globetrotters.exe. Bundled desktop runtime; no browser installation needed. Browser edition also included. Windows includes Host internet game for private friend playtests using a temporary HTTPS tunnel. Friends can join in their browsers. See README for hosting details. Original Adventure card transcription and route verification remain outstanding. Source: $GITHUB_SHA." "dist/$zip" "dist/$server_zip" dist/Globetrotters.html dist/SHA256SUMS.txt
           fi
           gh release view "$tag" --json isDraft,isPrerelease,assets | jq -e --arg zip "$zip" --arg server "$server_zip" '.isDraft == false and .isPrerelease == false and (.assets | map(.name) | index($zip) != null) and (.assets | map(.name) | index($server) != null)'

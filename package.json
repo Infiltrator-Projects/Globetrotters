@@ -1,6 +1,6 @@
 {
   "name": "globetrotters",
-  "version": "0.18.1",
+  "version": "0.19.0",
   "description": "Globetrotters desktop board game playtest",
   "private": true,
   "main": "desktop/main.cjs",
@@ -8,7 +8,7 @@
     "build:playtest": "node playtest/build.js",
     "test:game": "node playtest/rules_test.js && node playtest/trace_test.js && node playtest/test.js && npm run test:ai",
     "start": "npm run build:playtest && electron .",
-    "package:win": "npm run build:playtest && electron-builder --win dir --x64 --publish never",
+    "package:win": "powershell -NoProfile -ExecutionPolicy Bypass -File desktop/fetch-tunnel.ps1 && npm run build:playtest && electron-builder --win dir --x64 --publish never",
     "package:linux": "npm run build:playtest && electron-builder --linux AppImage --x64",
     "test:ai": "node playtest/ai_test.js",
     "test": "node tests/board.test.js",
@@ -17,7 +17,9 @@
     "test:desktop": "node desktop/smoke.cjs",
     "server": "node online/server.cjs",
     "test:online": "node online/server.test.cjs",
-    "test:online-browser": "node online/browser.test.cjs"
+    "test:online-browser": "node online/browser.test.cjs",
+    "test:host": "node desktop/host.test.cjs",
+    "test:desktop-host": "node desktop/host-smoke.cjs"
   },
   "devDependencies": {
     "electron": "39.8.10",
@@ -33,13 +35,27 @@
       "desktop/main.cjs",
       "desktop/preload.cjs",
       "playtest/Globetrotters.html",
-      "package.json"
+      "package.json",
+      "desktop/host-controller.cjs",
+      "online/server.cjs",
+      "playtest/engine.js",
+      "playtest/data.js"
     ],
     "win": {
       "target": [
         "dir"
       ],
-      "signAndEditExecutable": false
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "desktop/hosting",
+          "to": "hosting",
+          "filter": [
+            "cloudflared.exe",
+            "LICENSE.txt"
+          ]
+        }
+      ]
     },
     "linux": {
       "target": [
