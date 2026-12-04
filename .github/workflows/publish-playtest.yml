@@ -34,6 +34,7 @@ jobs:
           npx playwright install --with-deps chromium
           node playtest/browser_test.js
           npm run test:online-browser
+          npm run test:online-presentation
       - name: Package and verify self-hosted server
         shell: bash
         run: |

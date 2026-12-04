@@ -1,6 +1,6 @@
 {
   "name": "globetrotters",
-  "version": "0.19.1",
+  "version": "0.19.2",
   "description": "Globetrotters desktop board game playtest",
   "private": true,
   "main": "desktop/main.cjs",
@@ -19,7 +19,8 @@
     "test:online": "node online/server.test.cjs",
     "test:online-browser": "node online/browser.test.cjs",
     "test:host": "node desktop/host.test.cjs",
-    "test:desktop-host": "node desktop/host-smoke.cjs"
+    "test:desktop-host": "node desktop/host-smoke.cjs",
+    "test:online-presentation": "node online/presentation.test.cjs"
   },
   "devDependencies": {
     "electron": "39.8.10",

@@ -1,4 +1,4 @@
-# Online multiplayer (0.19.1)
+# Online multiplayer (0.19.2)
 
 The browser and bundled Windows editions connect to the same server. The single-player game remains available without a server. A room supports 2–6 human travellers. The server uses the existing game engine and owns the random draws, rules, turns and private tickets. Public rooms are listed; private rooms are joinable by an eight-character code. Quick matchmaking fills a public room of the selected size and starts automatically. Room hosts can start non-matchmaking rooms with at least two travellers.
 
@@ -25,7 +25,7 @@ Open http://127.0.0.1:8787/ in a browser on the server machine. For other comput
 
 The server has no runtime npm dependencies. It stores live rooms in memory, expires them after two hours without activity, and loses them on server restart. Each seat has a cryptographically random credential saved locally for reconnection. A disconnected player's seat stays reserved; turns wait for that player. Do not share a seat credential. There is no account system, persistent world, ranked matchmaking, chat or automatic disconnected-player replacement yet.
 
-Online games currently synchronize board state, actions and the travel log, rather than replaying the offline cinematic effects. The pause menu is local only. Online saves are maintained on the server and are not written into single-player checkpoints.
+Online games replay authoritative dice, Adventure cards, rewards and travel using each client's own popup preferences. Follow the current traveller, pin a particular player, or choose Free camera in the online action panel. The server retains 32 recent actions for catch-up; reconnecting starts from the latest board. The pause menu is local only. Online saves are maintained on the server and are not written into single-player checkpoints.
 
 ## Tests
 
