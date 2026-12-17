@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   browser:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, X64, linux-native]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -61,7 +61,7 @@ jobs:
           if-no-files-found: error
   windows:
     needs: browser
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64, leviathan]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -173,10 +173,23 @@ jobs:
           if-no-files-found: error
   publish:
     needs: [browser, windows]
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, X64, linux-native]
     permissions:
       contents: write
     steps:
+      - name: Prepare GitHub CLI in job workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v gh >/dev/null 2>&1; then
+            root="$(mktemp -d "$RUNNER_TEMP/release-gh.XXXXXX")"
+            (cd "$root" && apt-get download gh)
+            packages=("$root"/gh_*.deb)
+            test "${#packages[@]}" -eq 1
+            dpkg-deb -x "${packages[0]}" "$root"
+            "$root/usr/bin/gh" --version
+            echo "$root/usr/bin" >> "$GITHUB_PATH"
+          fi
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:

@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   internet:
-    runs-on: windows-latest
+    runs-on: [self-hosted, Windows, X64, leviathan]
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
