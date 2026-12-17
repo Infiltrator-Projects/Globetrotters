@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --no-save --package-lock=false --omit=dev playwright@1.55.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           python3 -m http.server 8765 --bind 127.0.0.1 --directory _site > /tmp/globetrotters-http.log 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT

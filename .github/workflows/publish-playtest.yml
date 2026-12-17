@@ -31,7 +31,7 @@ jobs:
       - name: Browser regression
         run: |
           npm install --no-save --package-lock=false --omit=dev playwright@1.55.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
           node playtest/browser_test.js
           npm run test:online-browser
           npm run test:online-presentation
